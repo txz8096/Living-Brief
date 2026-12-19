@@ -10,9 +10,9 @@ Two editors touch the same document. Zones keep them from overwriting each other
 
 | Zone | Sections | Owner | Agent may |
 |---|---|---|---|
-| **User** | Original dictation, Inbox, Seed (user notes), My direction, Decisions & stakeholders | User | Add a comment or suggestion only. Never rewrite. |
+| **User** | Original dictation, Inbox, Seed (user notes), My direction, Decisions & stakeholders | User | Append the user's own dictation and new material verbatim (Original dictation, Inbox). Otherwise add a comment or suggestion only. Never rewrite. |
 | **Shared** | At a glance, Scope & non-goals, Constraints | Both | Edit after showing the diff and getting a yes. |
-| **Agent** | Research questions table, Hypotheses table, What we know / assume / don't know, Evidence log, History | Agent (main session only) | Edit freely. Every row carries a source link. |
+| **Agent** | Research questions table, Hypotheses table, What we know / assume / don't know, Evidence log, Concepts & prototypes, History | Agent (main session only) | Edit freely. Every row carries a source link. |
 
 If the user edits an agent-owned section, treat their edit as authoritative, don't revert it, and note the change in History.
 
@@ -50,7 +50,29 @@ Last synced: ...
 ## 11. Open questions & next steps (agent)
 ## 12. Evidence log            (agent)  — one block per subsession finding, with source links
 ## 13. History                 (agent)  — superseded wording, what replaced it, why
+## 14. Concepts & prototypes   (agent)  — link and version of everything made for this brief
 ```
+
+The base template has no Evidence log, so its History is section 12 and its Concepts & prototypes is section 13. When creating a brief from the template, insert Evidence log before History and renumber to match the layout above.
+
+## Concepts & prototypes
+
+The brief does not make or store concepts and prototypes. It keeps a link to each one and tracks its versions, so the user can find any of them from the brief and see which is current.
+
+One row per version:
+
+```
+| Id | Name | Version | Link | Date | Tests (hypothesis / RQ id) | Status | Note |
+|---|---|---|---|---|---|---|---|
+| C1 | Onboarding flow | v2 | <link> | 2026-12-19 | H3 | current | shorter first step after H3 was weakened |
+| C1 | Onboarding flow | v1 | <link> | 2026-12-17 | H3 | superseded | |
+```
+
+- A new version of the same concept keeps its Id, gets the next version number and a new row marked `current`. The earlier row stays, marked `superseded`.
+- Never delete a row or overwrite a link. Versions are add-only, like History.
+- Every row names the hypothesis or research question the concept was made to test. No row without one; if it tests nothing in the brief, add the open question first.
+- Rows come from concept blocks returned by approved sub-tasks, and from links the user drops in the Inbox for something they made themselves (source: the user).
+- When the user reacts to a concept, that reaction is evidence: record it in the Evidence log against the hypothesis, with the concept Id and version.
 
 ## Writing rules
 

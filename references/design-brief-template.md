@@ -164,3 +164,17 @@ Superseded beliefs and wording, kept with what replaced them and why.
 | Date | What changed | Old wording | New wording | Why / evidence |
 |---|---|---|---|---|
 | | | | | |
+
+---
+
+## 13. Concepts & prototypes
+
+Links to everything made for this brief. The work itself lives elsewhere; this table is how you find it again and see which version is current.
+
+| ID | Name | Version | Link | Date | Tests (hypothesis / RQ) | Status | Note |
+|---|---|---|---|---|---|---|---|
+| C1 | [short name] | v1 | [link] | | [H1 / RQ3] | current / superseded | [what changed since the last version] |
+
+- One row per version. A new version keeps its ID and gets a new row; the earlier row stays, marked superseded.
+- Never delete a row or overwrite a link.
+- Every row names the hypothesis or research question it was made to test.
