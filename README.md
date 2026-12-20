@@ -1,6 +1,6 @@
 # Living Brief
 
-A skill that interviews you about who you're building for, writes the answers into one document, and keeps that document current as you learn more.
+A skill that interviews you, writes the answers into one document, and keeps that document current as you learn more.
 
 ![How Living Brief works: you drop in with an idea, note or link; the agent catches up from the brief and asks only what it can't answer; you approve sub-tasks; the agent writes results back and you review what changed.](living-brief-workflow.png)
 
