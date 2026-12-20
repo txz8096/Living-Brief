@@ -70,7 +70,3 @@ git clone https://github.com/txz8096/Living-Brief ~/.agents/skills/living-brief
 ```
 
 Then type `living brief` in a conversation to start or resume a brief.
-
-## Status
-
-Early draft. It comes out of three research passes from October to December 2026: community research on X, Reddit, HN, GitHub and Bluesky, a competitor scan of 25+ skills and tools, and an analysis of workflow camps. It has not been tested against a real brief yet.
