@@ -67,12 +67,7 @@ A made-up example. You believe people abandon setup because it's long. Three cal
 
 ## Install
 
-Paste this into your AI assistant:
+1. Paste into your AI assistant: `Install the skill at https://github.com/txz8096/Living-Brief`
+2. Type `living brief` in a conversation.
 
-> Install the skill at https://github.com/txz8096/Living-Brief
-
-It clones the repo into your agent's skills folder (`~/.agents/skills/living-brief`). The skill itself needs only Python 3 and a browser.
-
-Then type `living brief` in a conversation. The first time, the agent asks for a brain dump, then creates the brief in your project folder and opens the review page in your browser.
-
-Details: [brief format and review page](references/brief-protocol.md), [sub-tasks](references/subsession-protocol.md).
+Needs Python 3 and a browser. Details: [brief format and review page](references/brief-protocol.md), [sub-tasks](references/subsession-protocol.md).
