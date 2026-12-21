@@ -1256,10 +1256,8 @@ __THEME__
       __TOC__
     </nav>
     <div class="side-about">
-      <div><span>brief</span><b>__VERSION__</b></div>
-      <div><span>next FR</span><b>__NEXTFR__</b></div>
       <div><span>synced</span><b>__DATE__</b></div>
-      <div class="side-foot">A designer's brief, not a spec. Written before design starts, kept alive while the work happens.</div>
+      <div class="side-foot">This brief stays open. Come back anytime to continue.</div>
     </div>
   </aside>
 
