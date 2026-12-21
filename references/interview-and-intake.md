@@ -6,29 +6,30 @@ The first engagement starts with the user talking, not with a form.
 
 1. Ask for 2–4 minutes of dictation: what you're building, who it's for, what triggered it, what you've already seen or read, links you have. Say plainly: "Talk, don't structure. I'll do the structuring."
 2. Do not interrupt. Take notes. If the user stops early, ask one open follow-up ("what made you start on this now?"), not a list.
-3. Store the **raw transcript verbatim** under Seed → Original dictation. Never replace it with a summary.
-4. Structure it into:
-   - **Seed facts** — what they already know or have (links, prior attempts, constraints)
-   - **Candidate archetypes** — who they named or implied, described by behavior, not demographics
-   - **Research questions** — 8–15, open and directional. Questions, not answers. Include the ones that feel unanswerable yet.
-   - **Candidate hypotheses** — beliefs worth testing, worded so they can be proven wrong
-5. Show the structured version once. Ask: "Anything I got wrong, dropped, or put in the wrong place?" Their correction is the confirmation. Only then write it into the brief.
+3. Do **not** paste the raw transcript into the brief. The raw words stay in the chat history. Digest them into structured statements, in the user's language:
+   - **The ask, in one sentence** and **the problem, in one sentence** — Background
+   - **Why now** and **seed facts / links** (each with one line on why it matters) — Background
+   - **Candidate archetypes** — who they named or implied, described by behavior, not demographics — Users
+   - **Research questions** — 8–15, open and directional. Questions, not answers. Include the ones that feel unanswerable yet — Design Goals
+   - **Candidate hypotheses** — beliefs worth testing, worded so they can be proven wrong — Design Goals
+4. Write the digested items into the matching sections' **🟡 For review** tables as FR rows — never directly into ✅ Approved (`doc-protocol.md` §The two buckets). Rows are `# | Proposed content or change | Field | Source | Decision`. The first 8–15 research questions may be one FR row listing them numbered; on approval each becomes its own row. If this is the first write of the engagement, open the brief in the preview before replying.
+5. In chat, list the FR ids with a one-line summary each. Ask: "Approve all, approve some, edit, or reject? Anything I got wrong, dropped, or put in the wrong place?" The user can answer in chat or review directly in the Doc (`ok` / `drop` in the Decision column). Apply their response: approved items move from 🟡 For review into the matching field or table in ✅ Approved per the row's `Field` action; edits are applied as the user gave them; rejected rows are deleted; undecided rows stay in 🟡 For review. Echo the ids applied.
 
-If the user gives links, paste them into Seed → Related links with one line on why each matters. Do not fetch and summarize them at intake unless asked; that is a subtask for later.
+Do not fetch and summarize links at intake unless asked; that is a subtask for later.
 
 ## Re-engagement intake
 
 When the user comes back with new material between engagements:
 
-1. Append it raw to **Inbox** first, before interpreting.
-2. Classify each item:
-   - **New research question** — adds to section 5
-   - **Answers an open question** — update the RQ table, with the user's note as the source
-   - **Contradicts or supports a hypothesis** — show the diff, ask before changing status
-   - **New archetype or edge user** — add to section 3 as a candidate
-   - **New constraint or scope change** — section 8 or 9
-   - **Context only** — stays in Seed
-3. Show the classification and ask for a yes before writing to agent zones.
+1. Digest the new material first; don't paste it raw. It stays in chat history.
+2. Classify each digested item and write it as an FR row in the matching section's **🟡 For review** table:
+   - **New research question** — Design Goals → 🟡 For review (Field: `Design Goals → Research questions · add`)
+   - **Answers an open question** — Design Goals → 🟡 For review (Field: `Design Goals → Research questions · status change`)
+   - **Contradicts or supports an approved hypothesis** — Design Goals → 🟡 For review (Field: `Design Goals → Hypotheses · status change`, old → new with the evidence)
+   - **New archetype or edge user** — Users → 🟡 For review (Field: `Users → Archetypes · add`)
+   - **New constraint or scope change** — Constraints & Risks → 🟡 For review (Field: `Constraints & Risks → Constraints · add`), or Product → 🟡 For review (Field: `Product → Scope & non-goals · add`)
+   - **Context only** — Background → 🟡 For review (Field: `Background → Why now · add` or `Background → Seed material · add`)
+3. Show the classification in chat with the FR ids, then wait for the user's approval or edits. Follow `doc-protocol.md` §The two buckets. After the write batch, open the preview if this is the engagement's first write, and save a snapshot.
 
 ## Interview rules
 
@@ -37,6 +38,7 @@ When the user comes back with new material between engagements:
 - Push back on vague answers. "Busy professionals" is not an archetype until you can say what they do differently. Ask for one concrete moment: who is doing what, while what else is happening.
 - Match the mode to the brief: grill when a lot is unknown; get out of the way when the user is flowing and volunteering direction or references.
 - Separate fact from belief in the user's own answers. "I saw 40% drop off" is a fact with a source; "users probably abandon because setup is long" is an assumption. Label it as you write it.
+- Digest answers into For review rows in batches (every few answers), not one write per sentence, and approve on the user's yes as in intake.
 - Stop interviewing when the next question would not change the brief or the decision.
 
 ## Question bank
