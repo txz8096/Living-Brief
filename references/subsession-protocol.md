@@ -17,7 +17,7 @@ Only after the user has explicitly approved the proposed subtask. One approved t
 
 ## Input packet
 
-The packet is the subsession's entire world. Build it from the brief's ✅ Approved content, not from the conversation.
+The packet is the subsession's entire world. Build it from the brief's Approved content, not from the conversation.
 
 ```markdown
 # Task: <RQ id> — <question, one sentence>
@@ -26,7 +26,7 @@ The packet is the subsession's entire world. Build it from the brief's ✅ Appro
 <research / concept or prototype / brainstorm / specific question>
 
 ## What we already know (from the brief)
-- <3–6 bullets copied verbatim from ✅ Approved, each with its label fact/assumption/guess and source>
+- <3–6 bullets copied verbatim from Approved, each with its label fact/assumption/guess and source>
 
 ## What we believe (to test, not to confirm)
 - <the approved hypothesis or hypotheses this question bears on, with id>
@@ -106,14 +106,14 @@ Rules for the subsession (finding blocks):
 
 ## Merge rules (main session)
 
-Nothing from a subsession goes straight into ✅ Approved. Each block becomes For review rows; only the user's approval moves them into ✅ Approved (`doc-protocol.md` §The two buckets).
+Nothing from a subsession goes straight into Approved. Each block becomes For review rows; only the user's approval moves them into Approved (`references/brief-protocol.md` §The two buckets).
 
 1. Review every block before writing. Drop or relabel anything unsourced.
-2. Propose the block's findings as rows in **Living Brief → 🟡 For review** targeting Evidence log: one row per finding (`FR-n · Evidence E-n: <finding> (<link>, bears on H2) · Living Brief → Evidence log · add · research block · —`).
-3. Propose the **Design Goals → 🟡 For review** rows: for the research question, a row targeting Research questions with status `open` → `answered` and the answer link (or leave `open` with a note on what was missing); for anything the findings bear on, a row targeting the hypothesis.
-4. For each "What this changes": if an approved hypothesis's status would change, the proposal row shows old → new and which success criteria or work rested on it (`FR-n · H2: open → contested. Evidence against: E3. · Design Goals → Hypotheses · status change · evidence E3 · —`). Only on approval is the status rewritten in ✅ Approved and the old wording moved to **Living Brief → ✅ Approved → History**.
-5. If two blocks disagree, propose both, mark the hypothesis `contested` in the proposal, and propose the disagreement as an open question (Living Brief → 🟡 For review, targeting Open questions & next steps).
+2. Propose the block's findings as rows in **Living Brief → For review** targeting Evidence log: one row per finding (`FR-n · Evidence E-n: <finding> (<link>, bears on H2) · Living Brief → Evidence log · add · research block · —`).
+3. Propose the **Design Goals → For review** rows: for the research question, a row targeting Research questions with status `open` → `answered` and the answer link (or leave `open` with a note on what was missing); for anything the findings bear on, a row targeting the hypothesis.
+4. For each "What this changes": if an approved hypothesis's status would change, the proposal row shows old → new and which success criteria or work rested on it (`FR-n · H2: open → contested. Evidence against: E3. · Design Goals → Hypotheses · status change · evidence E3 · —`). Only on approval is the status rewritten in Approved and the old wording moved to **Living Brief → Approved → History**.
+5. If two blocks disagree, propose both, mark the hypothesis `contested` in the proposal, and propose the disagreement as an open question (Living Brief → For review, targeting Open questions & next steps).
 6. Never merge a subsession's opinion about what to build next; that belongs in the "Ask what's next" step with the user.
-7. For a concept block: open the link and confirm it works, then propose one row for **Living Brief → 🟡 For review** targeting Concepts & prototypes, with its version. On approval it is added to ✅ Approved: a revision gets a new row marked `current`; the earlier row is marked `superseded` and kept. See `doc-protocol.md` §Concepts & prototypes.
+7. For a concept block: open the link and confirm it works, then propose one row for **Living Brief → For review** targeting Concepts & prototypes, with its version. On approval it is added to Approved: a revision gets a new row marked `current`; the earlier row is marked `superseded` and kept. See `references/brief-protocol.md` §Concepts & prototypes.
 8. For an idea block: write nothing into the brief as a belief. Show the directions to the user in chat. The ones they pick up become For review rows for research questions or candidate hypotheses labeled `guess`; a direction they commit to is a For review row for Product → My direction.
-9. Writing the For review rows bumps the marker's `next FR` (mirror it in the pointer's `next_fr`). Then show the FR ids in chat and ask for approval; apply approvals as in `SKILL.md` step 2 (move approved items into the matching ✅ Approved field or table per each row's `Field` action, delete the FR rows, bump the marker's `vN`). Update the sync marker count, verify, and snapshot.
+9. Writing the For review rows bumps the marker's `next FR` (mirror it in the pointer's `next_fr`). Then rebuild the review page (`tools/build_review.py --project <project>`), show the FR ids in chat and ask for approval; apply approvals as in `SKILL.md` step 2 (move approved items into the matching Approved field or table per each row's `Field` action, delete the FR rows, bump the marker's `vN`). Update the sync marker count, run `--check`, and snapshot.

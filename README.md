@@ -1,6 +1,6 @@
 # Living Brief
 
-A skill that interviews you, writes the answers into one document, and keeps that document current as you learn more.
+A skill that interviews you, writes the answers into one brief, and keeps that brief current as you learn more — reviewed in a clean HTML page, no accounts or connectors.
 
 ![How Living Brief works: you drop in with an idea, note or link; the agent catches up from the brief and asks only what it can't answer; you approve sub-tasks; the agent writes results back and you review what changed.](living-brief-workflow.png)
 
@@ -29,19 +29,23 @@ Come back whenever you have something new. Each visit starts with the agent catc
 
 Under the hood, the main conversation is the only writer of the brief. Each sub-task runs in a separate session that sees a short packet copied from the brief and nothing else, so side work stays out of the interview. The brief holds digested, structured content only; your raw words stay in the chat.
 
-Every section of the brief has two buckets: **✅ Approved** (what you have decided, including edits you made directly in the Doc) and **🟡 For review** (new agent-generated content waiting for your decision, one numbered row per item, with a Decision column where you write `ok` or `drop`). The agent never adds or changes content in ✅ Approved without your approval: new content and proposed changes land in For review first, and only your approval moves them across.
+Every section of the brief has two buckets: **Approved** (what you have decided, including edits you made yourself) and **For review** (new agent-generated content waiting for your decision, one numbered proposal per item). The agent never adds or changes content in Approved without your approval: new content and proposed changes land in For review first, and only your approval moves them across.
 
-The brief is a Google Doc copied from your Design Brief Template (created in your Drive on first run), so it keeps the template's styling. On the first write of each engagement the agent opens the Doc in your preview, so you see the brief itself, not just a file path. A local markdown file is used only for a brand-new brief when the host has no Google Docs connection, and only if you say yes.
+### Reviewing in the browser
+
+The brief is plain markdown at `.living-brief/brief.md` (the source of truth), rendered by `tools/build_review.py` into one self-contained HTML page, `living-brief.html`, served locally at `http://127.0.0.1:8765/living-brief.html`. No Google Docs, no Drive, no OAuth, no plugin to install — Python 3 and a browser.
+
+Each For review proposal is a card whose text you can edit in place. There are only two actions: **Approve** and **Drop**. Approved items move into the section's Approved fold (closed while empty, open once it has content). The bottom tray turns your decisions into one sentence, e.g. `approve FR-1, FR-3; approve FR-5 with revised text: "…"; drop FR-2`; click **Copy** and paste it into chat. The page never writes files — the agent applies the sentence to `brief.md`, updates the sync marker, saves a snapshot, and rebuilds the page.
 
 Three rules:
 
-- **"Yes" approves the brief, never the build.** Answering a question or approving a For review item writes to the document and starts nothing.
+- **"Yes" approves the brief, never the build.** Answering a question or approving a For review item writes to the brief and starts nothing.
 - **Nothing is silently overwritten.** An approved item changes only through a For review proposal you accept; the old wording moves to History.
 - **Nothing invented is presented as fact.** Every claim is marked fact, assumption or guess. A gap becomes an open question.
 
 ## What you get
 
-One Google Doc, copied from the Design Brief Template (markdown fallback only when no Google connector is available), that you, a teammate or a fresh agent session can read cold — every section split into ✅ Approved and 🟡 For review:
+One markdown brief and its review page, that you, a teammate or a fresh agent session can read cold — every section split into Approved and For review:
 
 - Who it's for: user archetypes, and what each does differently
 - Research questions, open and answered
@@ -74,16 +78,17 @@ Clone the repo into your agent's skills folder:
 git clone https://github.com/txz8096/Living-Brief ~/.agents/skills/living-brief
 ```
 
-**Connect Google Docs.** Living Brief keeps every brief as a Google Doc, so it needs **Google Drive + Google Docs** connected in your agent host:
+No connector setup. Then type `living brief` in a conversation. On the first run the agent creates `.living-brief/brief.md` from the template, builds `living-brief.html`, serves it on `http://127.0.0.1:8765/living-brief.html`, and opens it in your browser.
 
-- **Cursor:** Settings → Plugins (or type `/add-plugin google-drive` and `/add-plugin google-docs` in chat), install both, then sign in to Google.
-- **Claude Code:** enable the Google Drive and Google Docs connectors (the `google-workspace` skill's tools) for the session.
-- **Other MCP hosts:** enable the Google Drive and Google Docs connectors in Connectors / Integrations and authorize.
+You can also use the page builder by hand:
 
-Then type `living brief` in a conversation. On the first run the agent checks the connectors, asks you to connect them if they're missing, and creates **your own template Doc** — `Design Brief Template — Living Brief` — in your Google Drive from the skill's bundled `assets/design-brief-template.docx` (styled: Georgia headings, callout, shaded tables, both buckets in every section). Its URL is saved in `template.txt` in the skill folder, and every project brief is copied from it.
+```bash
+# start a new brief in the current folder
+python3 ~/.agents/skills/living-brief/tools/build_review.py --init --name "My Project"
 
-You can also preview the template locally: open `assets/design-brief-template.html` in a browser, or drag `assets/design-brief-template.docx` into Google Drive and it becomes a Google Doc.
+# validate brief.md, build living-brief.html, serve and open it
+python3 ~/.agents/skills/living-brief/tools/build_review.py --check
+python3 ~/.agents/skills/living-brief/tools/build_review.py --serve --open
+```
 
-If you already have your own template Doc (for example the [original Design Brief Template](https://docs.google.com/document/d/1XVEpWhhc1UGqWHS1xp8Xm2VyvFdmgX9EavI042iAvoY/edit) or one you made from `references/design-brief-template.md`), put its URL as `template: <url>` in `template.txt` in the skill folder (or in the project's `.living-brief/pointer` for one project) and the skill copies that instead. If you can't or won't connect Google, the agent offers manual import or a local markdown fallback — never silently.
-
-Detailed first-run steps and troubleshooting: `references/setup.md`.
+Details: `references/brief-protocol.md` (brief format, buckets, marker, snapshots, review page) and `references/subsession-protocol.md`.

@@ -1,18 +1,18 @@
 ---
 name: living-brief
-description: A designer's brief, not a spec — a living document about who you're building for, kept alive across sessions. Use whenever the user types "living brief" (or says "let's do a living brief", "update my living brief", "living brief this idea"), wants to turn a rough idea or dictation into a brief that grows, or comes back to an existing brief with new notes, links, or inspiration. On first use it checks that Google Drive + Google Docs are connected, creates the user's own styled Google Docs Design Brief Template from the bundled asset in their Drive, then runs a seven-step loop — sync, intake, interview, propose sub-tasks, spawn clean subsessions, merge, ask what's next — against one persistent Google Doc copied from that template, opened in the preview on the first write of each engagement. Each section of the brief has two buckets — ✅ Approved (decided) and 🟡 For review (new agent content waiting for the user's decision). Local markdown only for a brand-new brief in a host with no Google connector, with the user's yes. Sub-tasks cover research, concepts and prototypes, brainstorms, and any specific side question; the brief keeps their findings, links and versions.
+description: A designer's brief, not a spec — a living document about who you're building for, kept alive across sessions. Use whenever the user types "living brief" (or says "let's do a living brief", "update my living brief", "living brief this idea"), wants to turn a rough idea or dictation into a brief that grows, or comes back to an existing brief with new notes, links, or inspiration. Keeps one plain-markdown brief at .living-brief/brief.md and renders it as a self-contained HTML review page in the browser (no connectors, no accounts): edit any proposal in place, click Approve or Drop, copy the decision sentence back into chat. Runs a seven-step loop — sync, intake, interview, propose sub-tasks, spawn clean subsessions, merge, ask what's next. Each section has two buckets — Approved (decided) and For review (new agent content waiting for the user's decision). Sub-tasks cover research, concepts and prototypes, brainstorms, and any specific side question; the brief keeps their findings, links and versions.
 ---
 
 # Living Brief
 
-A brief answers "who are we building for, what problem are we solving, what do we believe, and how do we know?" It never closes. This skill runs one **engagement** per trigger of `living brief`, against one persistent document.
+A brief answers "who are we building for, what problem are we solving, what do we believe, and how do we know?" It never closes. This skill runs one **engagement** per trigger of `living brief`, against one persistent brief.
 
 Three things, three jobs:
 
 | Layer | Job | Holds |
 |---|---|---|
 | Conversation | Dictation, interview, clarification, permission | Volatile. Never the source of truth. Raw words stay here. |
-| The brief (Google Doc copied from the Design Brief Template; markdown only as fallback) | Shared memory both sides edit | Persistent. The only source of truth. Digested, structured content only. |
+| The brief (`.living-brief/brief.md`, reviewed as `living-brief.html`) | Shared memory both sides edit | Persistent. The only source of truth. Digested, structured content only. |
 | Subsessions | Clean, one-shot sub-task threads | Disposable. Read one packet, return one block. |
 
 The main session is the **orchestrator and sole writer** of the brief. Subsessions never write to the brief and never talk to the user.
@@ -28,63 +28,75 @@ The main session's own work is the interview. Anything that branches away from i
 
 The brief is not where concepts and prototypes are made or stored. It holds the **link and version** of each one, so the user can find them again and see which is current.
 
-## How the brief is organised: two buckets per section
+## The brief: markdown in, HTML review out
 
-Every section of the brief (Background, Product, Users, Market, Design Goals, Constraints & Risks, Living Brief) has two subheadings:
+Two files, one truth:
 
-- **✅ Approved** — what the user has decided: content they approved in chat, content decided in earlier conversations, content they edited or moved here in the Doc.
-- **🟡 For review** — new agent-generated content waiting for the user's decision. One row per item: `# | Proposed content or change | Field | Source | Decision` (FR-1, FR-2, …; global ids, never reused). The user writes `ok` or `drop` in the Decision column.
+- **`.living-brief/brief.md`** — the source of truth. Plain markdown, written only by the main session, read by the user and any fresh agent. `.living-brief/pointer` records `brief: .living-brief/brief.md` and `next_fr: <n>`; `.living-brief/snapshots/<YYYY-MM-DD-HHMM>.md` keeps a copy after every write batch.
+- **`<project>/living-brief.html`** — the review surface. A single self-contained page built from `brief.md` by `tools/build_review.py` and served locally on `http://127.0.0.1:8765/living-brief.html` (Second Look styling, dark/light, no network, no connectors, no login). Every section shows its **Approved** fold (closed while empty, open once it has content) and its **For review** cards. Each card's body is editable in place; the only actions are **Approve** and **Drop**. Decisions collect in a bottom tray that composes one sentence, for example `approve FR-1, FR-3; approve FR-5 with revised text: "…"; drop FR-2`. The user clicks **Copy** and pastes it into chat. The page never writes files itself — the main session is still the sole writer.
 
-So the user can always see, inside any section: what was decided before, and what the agent has newly generated and wants them to review.
+`brief.md` layout (`tools/build_review.py --emit-template` prints a blank one; `--init` creates it):
 
-Rules (full detail in `references/doc-protocol.md` §The two buckets):
+```markdown
+# <Project> — Living Brief
 
-- **The agent never adds or changes content in ✅ Approved without the user's approval.** Every new or digested item goes into the section's 🟡 For review table first. Only the user's approval moves it to ✅ Approved (plus the mechanical writes: applying approved rows, History rows, recording a just-declined subtask in Open questions & next steps, creation-time setup, the sync marker).
-- **Approval happens in chat or in the Doc.** In chat: "approve FR-2", "approve all" (the FR ids the agent just listed), or an edited version. A bare "yes" approves only the ids named in that message; echo back what you applied. In the Doc: the user writes `ok` (approve as written or as edited) or `drop` in the Decision column; editing a row without `ok` is the user's version, confirmed with them first. A user edit in the Doc is authoritative; the agent never reverts it.
-- **Changing something already approved is a new proposal.** Never rewrite ✅ Approved in place. A For review row shows old → new with the evidence. On approval, apply it and move the old wording to History. History records approved changes only.
-- **Digested, not verbatim.** The Doc holds structured statements. Raw dictation, interview answers, links and transcripts stay in the chat history; a For review row's `Source` names where it came from, not the raw text.
+**Project:** … · **Owner / date / status:** … · **Decision this brief informs:** … · **Final approver:** …
+**Last synced:** 2026-12-20 · brief v1 · awaiting review: 0 · next FR: 1
+
+## Background
+### Approved
+#### The ask, in one sentence
+<approved text, or "— Not decided yet">
+#### Seed material
+— Not decided yet
+### For review
+| # | Proposed content or change | Field | Source | Decision |
+|---|---|---|---|---|
+| FR-1 | <proposed text> | Background → The ask, in one sentence · add | dictation 2026-12-20 | — |
+```
+
+Seven sections (`Background`, `Product`, `Users`, `Market`, `Design Goals`, `Constraints & Risks`, `Living Brief`), each with `### Approved` and `### For review`. Tables inside a field (`Research questions`, `Hypotheses`, `Success criteria`, `Evidence log`, `History`, `Concepts & prototypes`, `Claims`) are markdown tables directly under their `#### <field>` heading. Full rules: `references/brief-protocol.md`.
+
+## Two buckets per section
+
+- **Approved** — what the user has decided: content approved in chat or on the review page, content decided in earlier conversations, edits the user made in `brief.md`.
+- **For review** — new agent-generated content waiting for the user's decision. One row per item: `# | Proposed content or change | Field | Source | Decision` (FR-1, FR-2, …; global ids, never reused). `Field` is `<Section> → <field> · <add | replace | status change>`. `Decision` stays `—` until applied.
+
+Rules (full detail in `references/brief-protocol.md`):
+
+- **The agent never adds or changes content in Approved without the user's approval.** Every new or digested item goes into the section's For review table first. Only the user's approval moves it to Approved (plus the mechanical writes: applying approved rows, History rows, recording a just-declined subtask in Open questions & next steps, creation-time setup, the sync marker).
+- **Approval happens on the review page or in chat.** On the page: Approve as written, edit in place then Approve (`approve FR-5 with revised text: "…"`), or Drop; copy the tray sentence into chat. In chat: "approve FR-2", "approve all" (the FR ids the agent just listed), or an edited version. A bare "yes" approves only the ids named in that message; echo back what you applied.
+- **Changing something already approved is a new proposal.** Never rewrite Approved in place. A For review row shows old → new with the evidence. On approval, apply it and move the old wording to History. History records approved changes only.
+- **Digested, not verbatim.** The brief holds structured statements. Raw dictation, interview answers, links and transcripts stay in the chat history; a For review row's `Source` names where it came from, not the raw text.
 
 ## Non-negotiables
 
-1. **"Yes" approves the brief, never the build.** Answering questions or approving a For review item writes to the document and starts nothing. A concept or prototype is made only as a sub-task the user approved, lives outside the brief, and comes back as a link and a version. Implementation plans and the product build route elsewhere.
+1. **"Yes" approves the brief, never the build.** Answering questions or approving a For review item writes to the brief and starts nothing. A concept or prototype is made only as a sub-task the user approved, lives outside the brief, and comes back as a link and a version. Implementation plans and the product build route elsewhere.
 2. **No subsession without explicit permission.** Propose, wait, then create. Never create one speculatively. This holds for every sub-task type.
 3. **Sync before you ask.** Read the brief first; report what changed before asking anything. Never re-ask what the brief already answers.
 4. **Never present an invented user as fact.** Every claim is `fact` (with source), `assumption`, or `guess`. Gaps become open questions.
-5. **Nothing is silently overwritten.** ✅ Approved changes only through a For review proposal the user approved. Superseded wording moves to History with what replaced it and why.
+5. **Nothing is silently overwritten.** Approved changes only through a For review proposal the user approved. Superseded wording moves to History with what replaced it and why.
 6. **Subsessions stay clean.** Each gets only an input packet (see `references/subsession-protocol.md`), never the conversation.
-7. **Open the brief in the preview on the first write of every engagement.** The brief is the shared memory, so the user must see it, not just be told its path. When the main session first writes to the brief in an engagement — creating it, adding the first For review rows, or recording an approval — open the brief itself in the user's preview before replying (see `references/doc-protocol.md` §Showing the brief). The brief is a Google Doc copied from the Design Brief Template, so the preview is that Doc's URL with its styles, not a markdown file. Later writes in the same engagement need no second open: the Doc is already open and updates live; link to it and name the sections that changed. The chat reply points at what changed; it does not replace the document.
-8. **The brief is a Google Doc, not a markdown file.** The styled Design Brief Template ships inside this skill (`assets/design-brief-template.docx`, plus `.html` for viewing/manual import; see `references/doc-protocol.md` §The template). Every new brief is a Google Doc created from it — copied from the user's own template Doc when one exists (`template.txt` or the pointer), otherwise uploaded from the bundled asset — so the user gets the template's styling. Never edit the template or the bundled asset in place. **When the host has no Google connection, stop and show the connection gate** (`references/doc-protocol.md` §Connection gate): offer the plugin install (rung 1) and manual import of the bundled template (rung 2), wait for the user's answer, and never degrade silently. Local markdown is allowed only for a brand-new brief, only if the user explicitly picks the markdown fallback (rung 3), and never as a rendered HTML stand-in. If a Doc brief already exists but this host can't reach Google Docs, open the Doc, write nothing to it, say so, and save any new material to a pending file for the next connected sync (`references/doc-protocol.md` §Showing the brief) — never create a `brief.md` beside an existing Doc.
-9. **Connect Google Docs before the first brief.** On the first run in a host — no `template.txt` in the skill folder and no `brief:` in any pointer — run **Setup** (`references/setup.md`): check for the Google Drive + Google Docs tools, ask the user to connect them if missing, then create their template Doc `Design Brief Template — Living Brief` in their Drive from `assets/design-brief-template.docx` and save its URL in `template.txt`. Do not ask for dictation before this is resolved (or the user explicitly chooses manual import or the markdown fallback).
-
-## Setup — first run after install
-
-When the skill has no `template.txt` and no project pointer names a brief, do this **before** step 1. Per-host steps and troubleshooting: `references/setup.md`.
-
-1. **Check the connectors.** Look for Drive tools (`create_file`, `copy_file`, `search`, `read_file_content`) and Docs tools (`read_doc`, `update_doc`). Tool names vary by host; load deferred tools first.
-2. **Not connected → ask the user to connect Google Drive and Google Docs**, with this host's steps (Cursor: Settings → Plugins / `/add-plugin google-drive` + `/add-plugin google-docs`; Claude Code: the `google-workspace` connectors; other hosts: Connectors/Integrations). Wait for confirmation. Do not silently switch to markdown.
-3. **Connected → create the user's template Doc** in their Drive: Drive `create_file` with `assets/design-brief-template.docx` (base64, Word MIME type) converted to a Google Doc, named `Design Brief Template — Living Brief`. If the connector only accepts text, use `assets/design-brief-template.html` (`textContent`, `contentMimeType: "text/html"`) and say styling may be lighter. Verify with a plain-text read: 14 bucket headings, 14 tables, the added fields/tables once, no example rows, only `[YYYY-MM-DD]` left as a placeholder. Save its URL as `template: <url>` in `<skill folder>/template.txt` (or `~/.living-brief/template.txt` if read-only). Tell the user in one line that their template is in Drive and every brief will be copied from it.
-4. **No upload path:** have the user drag `assets/design-brief-template.docx` into Google Drive (or open `assets/design-brief-template.html` and import it), send back the Doc link, and save it in `template.txt`. A user who already has a template Doc gives its link instead.
-5. Continue to step 1.
+7. **Show the brief on the review page, not just a file path.** On the first write of an engagement — creating the brief, adding the first For review rows, or recording an approval — build the page, start the local server if it is not up, and open `http://127.0.0.1:8765/living-brief.html` in the user's browser before replying. Later writes in the same engagement need no second open: rebuild `living-brief.html` (the server serves the file from disk), tell the user to refresh, and link to the page and name the sections that changed.
+8. **The main session is the only writer.** The HTML page composes a decision sentence; it never edits `brief.md`. Only the main session applies decisions to `brief.md`, updates the sync marker, saves a snapshot, and rebuilds the page. After every write batch run `tools/build_review.py --check` (it must pass) before building.
+9. **No setup, no connectors.** The brief is local markdown and a local HTML page. There is no Google Doc, no Drive, no OAuth, no plugin to install. Python 3 and a browser are all it needs.
 
 ## The engagement loop
 
-Run these in order. Every trigger of `living brief` restarts at step 1 (after Setup on the first run in a host).
+Run these in order. Every trigger of `living brief` restarts at step 1.
 
 ### 1. Locate and sync
 
-The brief is a Google Doc copied from the user's Design Brief Template (`references/doc-protocol.md` §The template). Find it, in order: the URL in `<project>/.living-brief/pointer`; the Google Doc link the user gave; a Drive search for `<Project> — Living Brief`, confirming the match with the user when more than one result fits (never pick the template itself). If this is the first run in the host, run **Setup** above first. A brand-new brief with no Google connector in the host **runs the connection gate first** (`references/doc-protocol.md` §Connection gate): offer the plugin install and manual import of the bundled template, and only fall back to markdown if the user explicitly picks it — never silently. If none exists, start at `references/doc-protocol.md` §Creating a brief.
+Find the brief at `<project>/.living-brief/brief.md` (or the `brief:` path in `.living-brief/pointer`). If the session has no project folder, keep the pointer in your working notes and ask the user where to save `.living-brief/`. If none exists, start at `references/brief-protocol.md` §Creating a brief (run `tools/build_review.py --project <project> --init --name "<Project>"`).
 
-If the pointer says `brief: ./brief.md` and this host has Google Docs connected, offer the migration (`references/doc-protocol.md` §Creating a brief).
+Read the whole `brief.md`. **First** diff it against the newest snapshot in `.living-brief/snapshots/` and the sync marker, and produce a short **What changed** report:
 
-Read the whole brief (with the connector's comments flag on when it has one). **First** diff it against the last snapshot and the sync marker and produce a short **What changed** report (how, in `references/doc-protocol.md` §Sync marker):
-
-- Items the user approved in the Doc (`ok`), edited, or dropped (`drop`); edits in ✅ Approved (with History rows for replaced wording)
-- Rows edited in 🟡 For review without a Decision: confirm with the user before approving
-- New comments
-- Items still waiting in 🟡 For review (count and FR ids)
+- Items the user approved, edited, or dropped (e.g. rows whose `Decision` is no longer `—`, edits in Approved with History rows for replaced wording)
+- New comments or notes
+- Items still waiting in For review (count and FR ids)
 - Anything the user changed that contradicts an approved hypothesis or answers an open question
 
-Lead with this report. Do not open with your own findings. Apply the approvals, edits and drops the Doc shows (same rules as step 2). **After** the report is built — so pending writes can't hide the user's edits from the diff — if `<project>/.living-brief/` holds `pending-*.md` files, read each one, digest it into For review rows in the matching sections, verify, delete the pending files, and snapshot. Mention in the report that the pending material was added.
+Lead with this report. Do not open with your own findings. Apply the approvals, edits and drops the brief shows (same rules as step 2). **After** the report is built, if `.living-brief/` holds `pending-*.md` files, read each one, digest it into For review rows in the matching sections, verify, delete the pending files, and snapshot. Mention in the report that the pending material was added.
 
 ### 2. Intake — dictation or new material
 
@@ -93,11 +105,11 @@ If the brief is new, or the user arrived with a fresh idea, ask them to dictate 
 When they stop:
 
 - Do **not** paste the raw transcript into the brief. The raw words stay in the chat history. Digest them into structured statements: the ask in one sentence, the problem in one sentence, why now, seed facts and links, candidate archetypes, 8–15 open research questions, and candidate hypotheses worded so they can be proven wrong.
-- Write the digested items into the matching sections' 🟡 For review tables as FR rows — never directly into ✅ Approved. If this is the first write of the engagement, open the brief in the preview (`references/doc-protocol.md` §Showing the brief) — the Doc's URL — before replying, so the user sees the proposals land in the styled Doc.
-- In chat, list the FR ids with a one-line summary and ask the user to review: approve all, approve some, edit, or reject ("approve FR-1, FR-3; FR-2 should say…; drop FR-5"). The user may also review directly in the Doc.
-- On their response, apply the approvals: for each approved FR row, write the item into the matching field or table in ✅ Approved as its `Field` action says (`add` appends; `replace` swaps the named item; `status change` updates the row's status and writes History), apply edits as the user gave them, write History rows for replaced approved wording, delete the FR rows (approved and rejected alike). Leave undecided items in 🟡 For review. `next FR` in the sync marker was already bumped when the rows were written (mirror it in the pointer); update the marker (`vN`, count), verify, snapshot, and link to the Doc naming the sections that changed (no second open in the same engagement).
+- Write the digested items into the matching sections' For review tables as FR rows — never directly into Approved. Use `add` and the exact field name (`Background → The ask, in one sentence · add`). The first 8–15 research questions may be one FR row listing `RQ1: …（route: …）` lines; hypotheses one FR row listing `H1 (open): …` lines. Bump `next FR` in the marker and `next_fr` in the pointer, update `awaiting review` and the date, save a snapshot, run `--check`, then rebuild and serve/open the page (`tools/build_review.py --project <project> --serve --open`).
+- In chat, list the FR ids with a one-line summary and point to the page: approve all, approve some, edit, or reject — on the page (Approve / Drop, then Copy and paste the sentence) or in chat ("approve FR-1, FR-3; FR-2 should say…; drop FR-5").
+- On their response, apply the decisions: for each approved FR row, write the item into the matching field or table in Approved as its `Field` action says (`add` appends; `replace` swaps the named item; `status change` updates the row's status and writes History), apply edits as the user gave them, write History rows for replaced approved wording, delete the FR rows (approved and rejected alike). Leave undecided items in For review. Bump `brief vN` when at least one item was approved, update `awaiting review` and the date, save a snapshot, verify with `--check`, rebuild the page, and reply naming the sections that changed (no second open in the same engagement).
 
-If the user came back with new inspiration or links instead, digest them into FR rows in the matching sections (Background for context, Design Goals for new questions or hypotheses, Users for archetypes, Constraints & Risks for constraints, and so on), open the preview if this is the first write of the engagement, and ask for review in chat. Save a snapshot after the write batch — `references/doc-protocol.md` §Sync marker.
+If the user came back with new inspiration or links instead, digest them into FR rows in the matching sections (Background for context, Design Goals for new questions or hypotheses, Users for archetypes, Constraints & Risks for constraints, and so on), rebuild/open the page if this is the first write of the engagement, and ask for review in chat.
 
 ### 3. Interview
 
@@ -120,7 +132,7 @@ Before doing any research, concept work or brainstorming yourself, look at the o
 - **Expected output:** what the block will contain (e.g. "5–8 sourced findings, one comparison table", "one clickable prototype, v1, with a link", "6–10 directions, grouped")
 - **Cost hint:** quick pass vs. deeper pass
 
-Then **stop and ask for permission.** The user may approve all, pick some, edit a question, or decline. Only approved tasks move forward. A declined task is recorded directly in Living Brief → ✅ Approved → Open questions & next steps as a closed item with a note that the user declined it (the user already made that decision; it is not re-proposed for approval).
+Then **stop and ask for permission.** The user may approve all, pick some, edit a question, or decline. Only approved tasks move forward. A declined task is recorded directly in Living Brief → Approved → Open questions & next steps as a closed item with a note that the user declined it (the user already made that decision; it is not re-proposed for approval).
 
 ### 5. Spawn clean subsessions
 
@@ -136,19 +148,19 @@ Subsessions never edit the brief and never ask the user questions.
 
 ### 6. Merge
 
-The main session reviews each returned block before writing anything. Nothing from a subsession goes straight into ✅ Approved — it becomes For review proposals.
+The main session reviews each returned block before writing anything. Nothing from a subsession goes straight into Approved — it becomes For review proposals.
 
 - Drop or flag unsourced claims; never let a `guess` enter as `fact`.
-- Write the block into the matching sections' 🟡 For review tables as FR rows: Evidence log (Living Brief), Research questions and Hypotheses (Design Goals), claims (Market), Concepts & prototypes (Living Brief), open questions (Living Brief).
+- Write the block into the matching sections' For review tables as FR rows: Evidence log (Living Brief), Research questions and Hypotheses (Design Goals), claims (Market), Concepts & prototypes (Living Brief), open questions (Living Brief).
 - For a concept block, the proposal is a new row for **Concepts & prototypes**: name, version, link, date, and the hypothesis or question it tests. A new version of the same concept gets a new row marked `current`; the earlier row stays and is marked `superseded`. Never delete or overwrite a version's link.
 - For an idea block, nothing enters the brief as a belief. Show the directions to the user in chat. The ones they pick up become For review rows for research questions or candidate hypotheses (labeled `guess`); a direction they commit to is a For review row for Product → My direction.
 - If a finding supports, weakens, or contradicts an approved hypothesis, the proposal row shows **old → new**: which hypothesis changes status, and which success criteria or work rested on it. Approved wording is never rewritten until the user accepts; then the old wording moves to History.
 - If two subsessions disagree, propose both, mark the hypothesis `contested` in the proposal, and record the disagreement as a proposed open question.
-- Show the user the FR ids in chat (or say where they are in the Doc) and ask for approval. Apply approvals as in step 2.
-- Rewrite the sync marker (date, `awaiting review` count, `next FR`) as the last write of the proposal batch, then save a snapshot (`references/doc-protocol.md` §Sync marker). Approval batches later bump `vN` and snapshot again.
-- Re-read the brief to verify. If this merge was the first write of the engagement, open the preview (`references/doc-protocol.md` §Showing the brief) before sending the summary; otherwise link to the Doc and name the sections that changed.
+- Show the user the FR ids in chat (or say where they are on the page) and ask for approval. Apply approvals as in step 2.
+- Rewrite the sync marker (date, `awaiting review` count, `next FR`) as the last write of the proposal batch, then save a snapshot (`references/brief-protocol.md` §Sync marker). Approval batches later bump `vN` and snapshot again.
+- Re-read the brief to verify (`tools/build_review.py --check`). If this merge was the first write of the engagement, open the page before sending the summary; otherwise rebuild the page, link to it, and name the sections that changed.
 
-Never add or change content in ✅ Approved without the user's approval. Never delete a user edit in either bucket.
+Never add or change content in Approved without the user's approval. Never delete a user edit in either bucket.
 
 ### 7. Ask what's next
 
@@ -160,12 +172,12 @@ The user will come back days later with a new note, a link, a conversation they 
 
 ## Files
 
-- `references/doc-protocol.md` — the template and bundled assets, setup, the connection gate (three rungs when Google is not connected), the two buckets (✅ Approved / 🟡 For review), the extensions added at creation, sync marker and snapshots, concept links and versions, writing rules for Google Docs and local markdown, creating a brief, and how to show the brief in the preview.
-- `references/setup.md` — first-run setup: checking for Google Drive/Docs connectors per host, asking the user to connect them, creating their template Doc in Drive, and troubleshooting.
+- `references/brief-protocol.md` — `brief.md` layout and writing rules, the two buckets (Approved / For review), FR ids, sync marker and snapshots, concepts & prototypes, creating a brief, the review page and its clipboard decision sentence, validation.
 - `references/subsession-protocol.md` — sub-task types, input packet and block schemas, what subsessions may and may not do, merge rules.
 - `references/interview-and-intake.md` — dictation intake, question bank, pushback patterns, hypothesis wording.
-- `references/design-brief-template.md` — the markdown fallback and structure reference for the Design Brief Template.
-- `assets/design-brief-template.docx` — the styled Design Brief Template (Word file; Drive converts it to a Google Doc). `assets/design-brief-template.html` — the same template as self-contained HTML for viewing or manual import. `tools/build_template.py` rebuilds both.
+- `references/design-brief-template.md` — the blank `brief.md` structure (same output as `tools/build_review.py --emit-template`).
+- `tools/build_review.py` — parses and validates `.living-brief/brief.md`, builds `living-brief.html`, serves it locally (`--serve`, `--open`, `--port`), initialises a new brief (`--init`, `--name`), prints the blank template (`--emit-template`). `--check` validates only.
+- `assets/review-fonts.css` — the embedded Second Look web fonts (Inter, Manrope, JetBrains Mono) inlined into the page.
 
 ## What this skill does not do
 
@@ -174,4 +186,5 @@ The user will come back days later with a new note, a link, a conversation they 
 - It does not brainstorm by default; the interview comes first.
 - It does not replace research; it routes it and keeps it sourced.
 - It does not let subsessions write to the brief or talk to the user.
-- It does not paste raw dictation or transcripts into the brief; the Doc holds digested, structured content.
+- It does not paste raw dictation or transcripts into the brief; the brief holds digested, structured content.
+- It does not require Google Docs, Google Drive, or any connector.

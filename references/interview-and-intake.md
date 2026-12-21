@@ -12,8 +12,8 @@ The first engagement starts with the user talking, not with a form.
    - **Candidate archetypes** — who they named or implied, described by behavior, not demographics — Users
    - **Research questions** — 8–15, open and directional. Questions, not answers. Include the ones that feel unanswerable yet — Design Goals
    - **Candidate hypotheses** — beliefs worth testing, worded so they can be proven wrong — Design Goals
-4. Write the digested items into the matching sections' **🟡 For review** tables as FR rows — never directly into ✅ Approved (`doc-protocol.md` §The two buckets). Rows are `# | Proposed content or change | Field | Source | Decision`. The first 8–15 research questions may be one FR row listing them numbered; on approval each becomes its own row. If this is the first write of the engagement, open the brief in the preview before replying.
-5. In chat, list the FR ids with a one-line summary each. Ask: "Approve all, approve some, edit, or reject? Anything I got wrong, dropped, or put in the wrong place?" The user can answer in chat or review directly in the Doc (`ok` / `drop` in the Decision column). Apply their response: approved items move from 🟡 For review into the matching field or table in ✅ Approved per the row's `Field` action; edits are applied as the user gave them; rejected rows are deleted; undecided rows stay in 🟡 For review. Echo the ids applied.
+4. Write the digested items into the matching sections' **For review** tables as FR rows — never directly into Approved (`references/brief-protocol.md` §The two buckets). Rows are `# | Proposed content or change | Field | Source | Decision`. The first 8–15 research questions may be one FR row listing them as `RQ1: …（route: …）` lines (`<br>`-separated in the cell); on approval each becomes its own row in the Research questions table. Candidate hypotheses likewise: one FR row with `H1 (open): …` lines. If this is the first write of the engagement, build, serve and open the review page (`tools/build_review.py --project <project> --serve --open`) before replying.
+5. In chat, list the FR ids with a one-line summary each, and point at the page. Ask: "Approve all, approve some, edit, or reject? Anything I got wrong, dropped, or put in the wrong place?" The user answers on the page (edit in place if needed, then Approve / Drop, then Copy and paste the sentence) or in chat. Apply their response: approved items move from For review into the matching field or table in Approved per the row's `Field` action; edits are applied as the user gave them; rejected rows are deleted; undecided rows stay in For review. Echo the ids applied, update the marker, snapshot, `--check`, rebuild the page.
 
 Do not fetch and summarize links at intake unless asked; that is a subtask for later.
 
@@ -22,14 +22,14 @@ Do not fetch and summarize links at intake unless asked; that is a subtask for l
 When the user comes back with new material between engagements:
 
 1. Digest the new material first; don't paste it raw. It stays in chat history.
-2. Classify each digested item and write it as an FR row in the matching section's **🟡 For review** table:
-   - **New research question** — Design Goals → 🟡 For review (Field: `Design Goals → Research questions · add`)
-   - **Answers an open question** — Design Goals → 🟡 For review (Field: `Design Goals → Research questions · status change`)
-   - **Contradicts or supports an approved hypothesis** — Design Goals → 🟡 For review (Field: `Design Goals → Hypotheses · status change`, old → new with the evidence)
-   - **New archetype or edge user** — Users → 🟡 For review (Field: `Users → Archetypes · add`)
-   - **New constraint or scope change** — Constraints & Risks → 🟡 For review (Field: `Constraints & Risks → Constraints · add`), or Product → 🟡 For review (Field: `Product → Scope & non-goals · add`)
-   - **Context only** — Background → 🟡 For review (Field: `Background → Why now · add` or `Background → Seed material · add`)
-3. Show the classification in chat with the FR ids, then wait for the user's approval or edits. Follow `doc-protocol.md` §The two buckets. After the write batch, open the preview if this is the engagement's first write, and save a snapshot.
+2. Classify each digested item and write it as an FR row in the matching section's **For review** table:
+   - **New research question** — Design Goals → For review (Field: `Design Goals → Research questions · add`)
+   - **Answers an open question** — Design Goals → For review (Field: `Design Goals → Research questions · status change`)
+   - **Contradicts or supports an approved hypothesis** — Design Goals → For review (Field: `Design Goals → Hypotheses · status change`, old → new with the evidence)
+   - **New archetype or edge user** — Users → For review (Field: `Users → Archetypes · add`)
+   - **New constraint or scope change** — Constraints & Risks → For review (Field: `Constraints & Risks → Constraints · add`), or Product → For review (Field: `Product → Scope & non-goals · add`)
+   - **Context only** — Background → For review (Field: `Background → Why now · add` or `Background → Seed material · add`)
+3. Show the classification in chat with the FR ids, then wait for the user's approval or edits. Follow `references/brief-protocol.md` §The two buckets. After the write batch, rebuild the page (open it if this is the engagement's first write) and save a snapshot.
 
 ## Interview rules
 
