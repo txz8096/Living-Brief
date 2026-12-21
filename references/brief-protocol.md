@@ -193,6 +193,7 @@ The brief does not make or store concepts and prototypes. It keeps a link to eac
 
 ## Creating a brief
 
+0. On a first run, send the first-run message (`references/interview-and-intake.md` §Dictation intake) and wait for the user's dump. Do not announce the folder, `brief.md`, the review table, or the review page before the dump; the user does not need them to start talking.
 1. Run `python3 tools/build_review.py --project <project> --init --name "<Project>"`. It creates `.living-brief/brief.md` (blank template, today's date, `next FR: 1`, `awaiting review: 0`), `.living-brief/pointer` and `.living-brief/snapshots/`. If you are writing the file by hand, copy `references/design-brief-template.md` and fill the callout.
 2. Fill only what creation needs: the top callout (Project, Owner / date / status, and Decision / Final approver when the user has said them). Leave `— Not decided yet` everywhere else.
 3. Digest the intake into For review rows in the matching sections (step 2), bump the marker (`awaiting review`, `next FR`, date) and the pointer (`next_fr`).

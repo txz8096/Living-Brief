@@ -74,6 +74,6 @@ Paste this into your AI assistant:
 
 It clones the repo into your agent's skills folder (`~/.agents/skills/living-brief`) and handles the rest. No connector setup, no accounts — Python 3 and a browser are all it needs.
 
-Then type `living brief` in a conversation. On the first run the agent creates `.living-brief/brief.md` from the template, builds `living-brief.html`, and opens it in your browser.
+Then type `living brief` in a conversation. On the first run the agent says what a living brief helps with and asks for a brain dump. After you dump, it creates `.living-brief/brief.md` from the template, builds `living-brief.html`, and opens it in your browser.
 
 Details: `references/brief-protocol.md` (brief format, buckets, marker, snapshots, review page) and `references/subsession-protocol.md`.

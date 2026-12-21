@@ -4,7 +4,11 @@
 
 The first engagement starts with the user talking, not with a form.
 
-1. Ask for 2–4 minutes of dictation: what you're building, who it's for, what triggered it, what you've already seen or read, links you have. Say plainly: "Talk, don't structure. I'll do the structuring."
+1. Open with the first-run message — five lines or fewer. Say what a living brief helps with, then ask for a brain dump: what they're building, who it's for, what triggered it now, and any links or material they already have. Do not explain the folder, `brief.md`, For review rows, or the review page in the opening; those come after the user has dumped.
+
+   > A living brief helps you get clear on who you're building for, what problem they have, what you believe, and how you'll know — then keeps that current as you learn.
+   >
+   > What are you working on? Give me a brain dump: talk for 2–4 minutes, or paste notes, links and resources. What you're building, who it's for, what triggered it now. Talk, don't structure; I'll do the structuring.
 2. Do not interrupt. Take notes. If the user stops early, ask one open follow-up ("what made you start on this now?"), not a list.
 3. Do **not** paste the raw transcript into the brief. The raw words stay in the chat history. Digest them into structured statements, in the user's language:
    - **The ask, in one sentence** and **the problem, in one sentence** — Background

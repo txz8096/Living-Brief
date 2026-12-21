@@ -87,7 +87,7 @@ Run these in order. Every trigger of `living brief` restarts at step 1.
 
 ### 1. Locate and sync
 
-Find the brief at `<project>/.living-brief/brief.md` (or the `brief:` path in `.living-brief/pointer`). If the session has no project folder, keep the pointer in your working notes and ask the user where to save `.living-brief/`. If none exists, start at `references/brief-protocol.md` §Creating a brief (run `tools/build_review.py --project <project> --init --name "<Project>"`).
+Find the brief at `<project>/.living-brief/brief.md` (or the `brief:` path in `.living-brief/pointer`). If the session has no project folder, keep the pointer in your working notes and ask the user where to save `.living-brief/`. If none exists, this is a first run: send the first-run message (step 2) before creating anything. Do not narrate the folder, the file layout, or what will happen next. Create the brief when the user's dump arrives, following `references/brief-protocol.md` §Creating a brief (run `tools/build_review.py --project <project> --init --name "<Project>"`).
 
 Read the whole `brief.md`. **First** diff it against the newest snapshot in `.living-brief/snapshots/` and the sync marker, and produce a short **What changed** report:
 
@@ -100,7 +100,7 @@ Lead with this report. Do not open with your own findings. Apply the approvals, 
 
 ### 2. Intake — dictation or new material
 
-If the brief is new, or the user arrived with a fresh idea, ask them to dictate or dump for 2–4 minutes: what they're building, who it's for, what triggered it, links they already have. Do not interrupt. Let it run.
+If the brief is new, or the user arrived with a fresh idea, send the first-run message from `references/interview-and-intake.md` §Dictation intake: what a living brief helps with, then ask for a brain dump (talk for 2–4 minutes, or paste notes, links and resources). Keep it to five lines or fewer. Do not explain the folder, `brief.md`, For review rows, or the review page until the user has dumped. Do not interrupt. Let it run.
 
 When they stop:
 
