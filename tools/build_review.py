@@ -595,16 +595,15 @@ def build_page(res):
         status = parts[-1]
 
     pending_total = sum(len(s["pending"]) for s in res["sections"])
+    lead = (f'<strong>This brief is {esc(status)}.</strong> ' if status
+            else '<strong>This brief.</strong> ')
     if pending_total:
         plural = "" if pending_total == 1 else "s"
         verb = "is" if pending_total == 1 else "are"
-        summary = (f'<p class="summary"><strong>This brief is {esc(status)}.</strong> ' if status
-                   else '<p class="summary"><strong>This brief.</strong> ')
-        summary += f'{pending_total} proposal{plural} {verb} waiting for your review. Edit any wording in place, then Approve or Drop.</p>'
+        body = f'{pending_total} proposal{plural} {verb} waiting for your review. Edit any wording in place, then Approve or Drop.'
     else:
-        summary = (f'<p class="summary"><strong>This brief is {esc(status)}.</strong> ' if status
-                   else '<p class="summary"><strong>This brief.</strong> ')
-        summary += 'Nothing is waiting for review. New proposals from the agent will appear here.</p>'
+        body = 'Nothing is waiting for review. New proposals from the agent will appear here.'
+    summary = f'<p class="summary" id="summary">{lead}<span id="summary-body">{body}</span></p>'
 
     toc_html = "\n".join(f'<a href="#{s["slug"]}"><span>{esc(s["name"])}</span></a>' for s in SECTIONS)
 
@@ -861,6 +860,17 @@ button.edit-mark:hover { color: var(--accent); border-color: var(--accent-soft-2
 .ic-summary.editable:focus-visible, .ic-summary.editable:focus { border-color: var(--accent-soft-2); outline: 2px solid var(--accent); outline-offset: 2px; }
 .review-empty { padding: 16px 20px; border: 1px dashed var(--line); border-radius: var(--r-14); color: var(--faint); }
 
+/* ---- done state: all proposals decided ---- */
+.done-panel { display: grid; gap: 12px; padding: 20px; background: var(--accent-soft); border: 1px solid var(--accent-soft-2); border-radius: var(--r-14); }
+.done-panel[hidden] { display: none; }
+.done-panel h2 { font-size: 20px; line-height: 1.3; color: var(--accent); }
+.done-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.6; color: var(--fg); }
+.done-steps b { font-weight: 600; }
+.tray.done { border-color: var(--accent-soft-2); }
+.tray.done .tbtn.copy { animation: copy-pulse 1.8s ease-in-out infinite; }
+@keyframes copy-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(242 167 184 / .5); } 50% { box-shadow: 0 0 0 7px rgb(242 167 184 / 0); } }
+@media (prefers-reduced-motion: reduce) { .tray.done .tbtn.copy { animation: none; } }
+
 /* ---- review-only mode ---- */
 body.review-only details.approved { display: none; }
 body.review-only .section.no-pending { display: none; }
@@ -979,6 +989,16 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       <p class="def">How to use: fill only what you can back up. Label every claim as a fact (with a source link), assumption, or guess. Anything you can't answer becomes a research question, not plausible text.</p>
     </div>
 
+    <section class="done-panel" id="done-panel" hidden aria-live="polite">
+      <h2>All __PENDING__ proposals decided</h2>
+      <ol class="done-steps">
+        <li><b>Copy the decision sentence</b> from the tray below (the button is pulsing).</li>
+        <li><b>Paste it into your chat with the agent.</b> It applies every approve, revised text and drop to <code>.living-brief/brief.md</code>, updates the sync marker, snapshots the brief and rebuilds this page.</li>
+        <li><b>Then the conversation continues.</b> The agent reads your updated brief, grills you on the gaps and open hypotheses, and proposes the next 2–3 tasks; each task you approve becomes its own subsession.</li>
+      </ol>
+      <p class="def">Nothing is written to disk until you paste. Refreshing or closing this tab discards the decisions below.</p>
+    </section>
+
     __MAIN__
   </main>
 </div>
@@ -1007,6 +1027,12 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
   const syncPendingEl = document.getElementById('sync-pending');
   const trayCount = document.getElementById('tray-count');
   const progress = document.getElementById('progress-bar');
+  const trayEl = document.getElementById('tray');
+  const summaryBodyEl = document.getElementById('summary-body');
+  const donePanel = document.getElementById('done-panel');
+  const INITIAL_SUMMARY = summaryBodyEl ? summaryBodyEl.textContent : '';
+  const SENTENCE_PLACEHOLDER = 'Approve or drop a proposal — the sentence to paste into chat appears here.';
+  const ALL_DONE_EMPTY = 'All decided — copy the sentence from the tray and paste it into your chat.';
 
   function frNum(fr){ return parseInt(fr.replace('FR-',''),10); }
   function normText(s){ return (s || '').replace(/\s+/g,' ').trim(); }
@@ -1044,24 +1070,43 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
 
   function refresh(){
     const n = Object.keys(state).length;
+    const remaining = TOTAL - n;
+    const allDone = TOTAL > 0 && remaining === 0;
     const m = message(false);
     if (m){ msgEl.textContent = m; msgEl.classList.remove('placeholder'); }
-    else { msgEl.textContent = 'Approve or drop a proposal — the sentence to paste into chat appears here.'; msgEl.classList.add('placeholder'); }
-    pendingEl.textContent = TOTAL - n;
+    else { msgEl.textContent = SENTENCE_PLACEHOLDER; msgEl.classList.add('placeholder'); }
+    pendingEl.textContent = remaining;
     decidedEl.textContent = n;
-    syncPendingEl.textContent = TOTAL - n;
+    syncPendingEl.textContent = remaining;
     trayCount.textContent = n + ' / ' + TOTAL;
     progress.style.width = (TOTAL ? (n/TOTAL*100) : 0) + '%';
+    trayEl.classList.toggle('done', allDone);
+    if (donePanel) donePanel.hidden = !allDone;
+    if (summaryBodyEl){
+      if (allDone) summaryBodyEl.textContent = ALL_DONE_EMPTY;
+      else if (TOTAL === 0) summaryBodyEl.textContent = INITIAL_SUMMARY;
+      else summaryBodyEl.textContent = remaining + (remaining === 1 ? ' proposal is' : ' proposals are') + ' waiting for your review. Edit any wording in place, then Approve or Drop.';
+    }
     document.querySelectorAll('.section').forEach(sec=>{
-      const remaining = sec.querySelectorAll('.cards .card[data-fr]').length;
+      const left = sec.querySelectorAll('.cards .card[data-fr]').length;
       const sc = sec.querySelector('[data-sec-count]');
-      if (sc){ sc.textContent = remaining ? remaining + ' pending' : 'Nothing pending'; }
-      sec.classList.toggle('no-pending', remaining===0);
+      if (sc){ sc.textContent = left ? left + ' pending' : 'Nothing pending'; }
+      sec.classList.toggle('no-pending', left===0);
       const approved = sec.querySelector('details.approved');
       if (approved){
         const nApproved = approvedCount(sec);
         const meta = approved.querySelector('.sum-meta');
         if (meta) meta.textContent = nApproved ? nApproved + ' approved' : 'Nothing approved yet';
+      }
+      const cards = sec.querySelector('.review .cards');
+      if (cards && left === 0 && !cards.querySelector('.review-empty')){
+        const p = document.createElement('p');
+        p.className = 'def review-empty';
+        p.textContent = allDone ? 'Decided — copy the sentence from the tray and paste it into your chat.' : 'Nothing waiting for review';
+        cards.appendChild(p);
+      } else if (cards && left > 0){
+        const p = cards.querySelector('.review-empty');
+        if (p) p.remove();
       }
     });
   }
@@ -1106,12 +1151,12 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       }
       card.style.opacity = '0';
       card.style.transform = 'translateX(12px)';
-      setTimeout(()=>card.remove(), 220);
+      setTimeout(()=>{ card.remove(); refresh(); }, 220);
     } else {
       state[fr] = { kind: 'drop' };
       card.style.opacity = '0';
       card.style.transform = 'translateX(-12px)';
-      setTimeout(()=>card.remove(), 200);
+      setTimeout(()=>{ card.remove(); refresh(); }, 200);
     }
     refresh();
   }
@@ -1163,10 +1208,18 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
         ok = document.execCommand('copy');
       } catch(err){}
     }
+    if (ok) copied = true;
     copyBtn.textContent = ok ? 'Copied ✓' : 'Selected · ⌘C';
     copyBtn.classList.add('ok');
     setTimeout(()=>{ copyBtn.textContent='Copy'; copyBtn.classList.remove('ok'); }, 1600);
   });
+
+  // Warn before losing decisions that were never pasted back into chat.
+  let copied = false;
+  window.addEventListener('beforeunload', (e)=>{
+    if (Object.keys(state).length && !copied){ e.preventDefault(); e.returnValue = ''; }
+  });
+  main.addEventListener('input', ()=>{ copied = false; });
   msgEl.addEventListener('click', ()=>{
     if (msgEl.classList.contains('placeholder')) return;
     const range = document.createRange(); range.selectNodeContents(msgEl);
@@ -1175,6 +1228,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
 
   document.getElementById('reset-btn').addEventListener('click', ()=>{
     Object.keys(state).forEach(k=>delete state[k]);
+    copied = false;
     main.innerHTML = INITIAL_MAIN;
     const countEls = document.querySelectorAll('[data-sec-count]');
     countEls.forEach((el,i)=>{ if (INITIAL_COUNTS[i]) el.outerHTML = INITIAL_COUNTS[i]; });

@@ -33,13 +33,26 @@ When the user comes back with new material between engagements:
 
 ## Interview rules
 
-- One question at a time. Never a questionnaire.
+- One question at a time. Never a questionnaire — except in a grilling round after the user has processed a review (see below), where the whole frontier is asked in one round.
 - Ask only what the brief does not already answer and what would change the work. Before asking, check the brief and say what you already know ("you wrote X — is that still true?").
 - Push back on vague answers. "Busy professionals" is not an archetype until you can say what they do differently. Ask for one concrete moment: who is doing what, while what else is happening.
 - Match the mode to the brief: grill when a lot is unknown; get out of the way when the user is flowing and volunteering direction or references.
 - Separate fact from belief in the user's own answers. "I saw 40% drop off" is a fact with a source; "users probably abandon because setup is long" is an assumption. Label it as you write it.
 - Digest answers into For review rows in batches (every few answers), not one write per sentence, and approve on the user's yes as in intake.
 - Stop interviewing when the next question would not change the brief or the decision.
+
+## Grilling rounds (after a review is processed)
+
+When the user has made their review-page decisions and pasted the sentence into chat, the conversation moves from "review" to "what now". After applying the decisions (SKILL.md step 7), run a grilling round on the **frontier**: every decision that the just-approved content now unblocks or leaves open — a vague archetype, an untested hypothesis, a missing success criterion, a contradiction with an approved belief, the next thing the brief needs before it can inform its decision. Ask the whole frontier in one round, numbered, each with a recommended answer, worded so "yes" accepts the recommendation:
+
+```
+1. <question title>: <question body, with options where they help>
+   → Recommended: <your recommended answer>
+2. <question title>: ...
+   → Recommended: <your recommended answer>
+```
+
+Wait for the user's answers before recomputing the frontier. A question that depends on another still open in this round belongs to the next round, not this one. Facts are your job, never the user's: if a frontier question needs a fact you can look up or delegate, look it up or propose a task for it instead of asking. Digest the answers into For review rows as usual (never straight into Approved). In the same message, proactively propose the next 2–3 candidate tasks (SKILL.md step 4) — each approved task is then triaged and dispatched to its own subsession (step 5).
 
 ## Question bank
 

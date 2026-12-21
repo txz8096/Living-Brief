@@ -37,6 +37,12 @@ The brief is plain markdown at `.living-brief/brief.md` (the source of truth), r
 
 Each For review proposal is a card whose text you can edit in place. There are only two actions: **Approve** and **Drop**. Approved items move into the section's Approved fold (closed while empty, open once it has content). The bottom tray turns your decisions into one sentence, e.g. `approve FR-1, FR-3; approve FR-5 with revised text: "…"; drop FR-2`; click **Copy** and paste it into chat. The page never writes files — the agent applies the sentence to `brief.md`, updates the sync marker, saves a snapshot, and rebuilds the page.
 
+When every proposal is decided, the page switches to a done state: the summary reads "All decided", a panel appears with the three next steps, the tray's Copy button pulses, and leaving the tab warns you first. Paste the sentence into chat and the agent:
+
+1. **Processes** your decisions — applies every approve, revised text and drop to `brief.md`, snapshots, and rebuilds the page.
+2. **Grills** you on the frontier — numbered questions about what the just-approved content unblocks or leaves open, each with a recommended answer.
+3. **Proposes 2–3 tasks** — research, a concept or prototype, a brainstorm, or a specific question. Each task you approve is triaged and dispatched as its own clean subsession.
+
 Three rules:
 
 - **"Yes" approves the brief, never the build.** Answering a question or approving a For review item writes to the brief and starts nothing.
