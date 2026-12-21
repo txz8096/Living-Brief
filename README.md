@@ -22,19 +22,17 @@ Living Brief interviews you about the user, keeps one brief that never closes, a
 
 ## How it works
 
-Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The numbers below match the diagram.
+1. **Drop in with anything.** Type `living brief` with an idea, a note or a link. The agent reads the brief, then asks only what it can't answer.
+2. **Approve sub-tasks.** The agent proposes up to three: research, a concept or prototype, a specific question, or a brainstorm if you ask or are stuck. Nothing runs without your yes.
+3. **Review what changed.** Results come back as **For review** cards on the page. Edit a card, then **Approve** or **Decline**. What you approve moves to **Approved**, and the old wording moves to History.
 
-1. **Drop in with anything.** Type `living brief` with a rough idea, a note, a link or a call transcript. The first time, talk for a few minutes. The agent catches up from the brief, then asks only what the brief can't answer. It pushes back on vague answers: "busy professionals" isn't a user until you say what they do differently. What you say goes into For review as digested statements; your raw words stay in the chat.
-2. **Approve sub-tasks.** Work that would pull the interview off course runs in its own thread: research, a concept or prototype, a specific question, or a brainstorm if you ask for one or are stuck. The agent proposes up to three. Nothing runs without your yes.
-3. **Review what changed.** Findings come back with their sources, and each concept or prototype with a link and a version. Each For review item is a card on the page: edit it in place, then **Approve** or **Decline**. Approved content works like a doc: click to edit in place, add or delete table rows, and add, rename or delete fields and sections. The page writes your decisions as one sentence; copy it into chat. The agent applies it, grills you on what your decisions open up, and proposes two or three next tasks.
-
-Come back whenever you have something new. Each visit starts at step 1.
+Come back whenever you have something new.
 
 Three rules:
 
-- **"Yes" approves the brief, never the build.** Answering a question or approving an item writes to the brief and starts nothing.
-- **Nothing is silently overwritten.** Agent-proposed changes to an approved item arrive as a For review proposal. Your own edits on the review page (or in `brief.md`) land in Approved as written. Either way, the old wording moves to History.
-- **Nothing invented is presented as fact.** Every claim is marked fact (with its source), assumption or guess. A gap becomes an open question.
+- **"Yes" approves the brief, never the build.**
+- **Nothing is silently overwritten.**
+- **Nothing invented is presented as fact.** Every claim is marked fact, assumption or guess.
 
 ## What you get
 
