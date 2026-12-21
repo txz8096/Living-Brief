@@ -1,10 +1,10 @@
 # Living Brief
 
-A skill that interviews you, writes the answers into one brief, and keeps that brief current as you learn more — reviewed in a clean HTML page, no accounts or connectors.
+An agent skill that interviews you about who you're building for, writes the answers into one brief, and keeps that brief current as you learn more. You review what the agent proposes on a local HTML page. No accounts, no connectors.
 
 ![How Living Brief works: you drop in with an idea, note or link; the agent catches up from the brief and asks only what it can't answer; you approve sub-tasks; the agent writes results back and you review what changed.](living-brief-workflow.png)
 
-**[Open the live example →](https://txz8096.github.io/Living-Brief/examples/parent-child-conversation.html)** — a parent–child conversation app, from one dictation to a brief awaiting review.
+**[Open the live example](https://txz8096.github.io/Living-Brief/examples/parent-child-conversation.html)**: a parent-child conversation app, from one dictation to a brief awaiting review.
 
 ## The problem
 
@@ -22,26 +22,23 @@ Living Brief interviews you about the user, keeps one brief that never closes, a
 
 ## How it works
 
-1. **Drop in with anything.** Type `living brief` with a rough idea, a note, a link or a call transcript. The first time, just talk for a few minutes. What your material answers becomes a sourced fact (no source, no fact). What it doesn't answer becomes an open question. Your raw words stay in the chat; the brief gets the digested version.
-2. **The agent catches up, then interviews you.** It reads the brief first, then asks one question at a time, only what the brief can't answer. It pushes back on vague answers: "busy professionals" isn't a user until you say what they do differently.
-3. **You approve sub-tasks.** Work that would pull the interview off course runs in its own thread: research, a concept or prototype, a brainstorm if you ask for one, or a specific side question. The agent proposes up to three. Nothing runs without your yes.
-4. **Results come back into the brief.** Findings arrive with their sources. Each concept or prototype gets a link and a version, so you can find it again and see which one is current.
+Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The numbers below match the diagram.
 
-Come back whenever you have something new. Each visit starts with the agent catching up from the brief.
+1. **Drop in with anything.** Type `living brief` with a rough idea, a note, a link or a call transcript. The first time, talk for a few minutes. The agent catches up from the brief, then asks only what the brief can't answer. It pushes back on vague answers: "busy professionals" isn't a user until you say what they do differently. What you say goes into For review as digested statements; your raw words stay in the chat.
+2. **Approve sub-tasks.** Work that would pull the interview off course runs in its own thread: research, a concept or prototype, a specific question, or a brainstorm if you ask for one or are stuck. The agent proposes up to three. Nothing runs without your yes.
+3. **Review what changed.** Findings come back with their sources, and each concept or prototype with a link and a version. Each For review item is a card on the page: edit it in place, then **Approve** or **Decline**. Approved content works like a doc: click to edit in place, add or delete table rows, and add, rename or delete fields and sections. The page writes your decisions as one sentence; copy it into chat. The agent applies it, grills you on what your decisions open up, and proposes two or three next tasks.
 
-Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The agent never changes Approved without your approval, and nothing is silently overwritten — old wording moves to History.
-
-The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Decline**. Approved content works like a doc: click to edit in place, clear a field, add or delete table rows, rename or delete fields, and add, rename or delete sections. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
+Come back whenever you have something new. Each visit starts at step 1.
 
 Three rules:
 
-- **"Yes" approves the brief, never the build.** Answering a question or approving a For review item writes to the brief and starts nothing.
+- **"Yes" approves the brief, never the build.** Answering a question or approving an item writes to the brief and starts nothing.
 - **Nothing is silently overwritten.** Agent-proposed changes to an approved item arrive as a For review proposal. Your own edits on the review page (or in `brief.md`) land in Approved as written. Either way, the old wording moves to History.
-- **Nothing invented is presented as fact.** Every claim is marked fact, assumption or guess. A gap becomes an open question.
+- **Nothing invented is presented as fact.** Every claim is marked fact (with its source), assumption or guess. A gap becomes an open question.
 
 ## What you get
 
-One markdown brief and its review page, that you, a teammate or a fresh agent session can read cold — every section split into Approved and For review:
+One plain markdown brief, `.living-brief/brief.md`, and its review page, `living-brief.html`. You, a teammate or a fresh agent session can read it cold. It holds:
 
 - Who it's for: user archetypes, and what each does differently
 - Research questions, open and answered
@@ -52,7 +49,7 @@ One markdown brief and its review page, that you, a teammate or a fresh agent se
 
 Shape it to your project by asking: "add a Brand section with Tone of voice and a Quotes table", "drop the Market section for now", "use our brand colours". The agent writes `.living-brief/schema.json` (sections and fields) and `.living-brief/theme.css` (page styling); the generated `living-brief.html` is never hand-edited, so every customisation survives rebuilds.
 
-A made-up example. You believe people abandon setup because it's long. Three calls later, it turns out they don't trust the import step. Living Brief puts a For review proposal in Design Goals: the hypothesis goes from supported to contested, with the evidence against it and the work resting on it. You accept or edit; the old wording moves to History, and the new version lands in Approved.
+A made-up example. You believe people abandon setup because it's long. Three calls later, it turns out they don't trust the import step. Living Brief proposes a change in For review: the hypothesis goes from supported to contested, with the evidence against it and the work resting on it. You approve or edit, and the old wording moves to History.
 
 ## What it doesn't do
 
@@ -70,12 +67,7 @@ A made-up example. You believe people abandon setup because it's long. Three cal
 
 ## Install
 
-Paste this into your AI assistant:
+1. Paste into your AI assistant: `Install the skill at https://github.com/txz8096/Living-Brief`
+2. Type `living brief` in a conversation.
 
-> Install the skill at https://github.com/txz8096/Living-Brief
-
-It clones the repo into your agent's skills folder (`~/.agents/skills/living-brief`) and handles the rest. No connector setup, no accounts — Python 3 and a browser are all it needs.
-
-Then type `living brief` in a conversation. On the first run the agent says what a living brief helps with and asks for a brain dump. After you dump, it creates `.living-brief/brief.md` from the template, builds `living-brief.html`, and opens it in your browser.
-
-Details: `references/brief-protocol.md` (brief format, buckets, marker, snapshots, review page) and `references/subsession-protocol.md`.
+Needs Python 3 and a browser. Details: [brief format and review page](references/brief-protocol.md), [sub-tasks](references/subsession-protocol.md).
