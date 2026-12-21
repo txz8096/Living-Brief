@@ -4,6 +4,8 @@ A skill that interviews you, writes the answers into one brief, and keeps that b
 
 ![How Living Brief works: you drop in with an idea, note or link; the agent catches up from the brief and asks only what it can't answer; you approve sub-tasks; the agent writes results back and you review what changed.](living-brief-workflow.png)
 
+**[Open the live example →](https://txz8096.github.io/Living-Brief/examples/parent-child-conversation.html)** — a parent–child conversation app, from one dictation to a brief awaiting review.
+
 ## The problem
 
 AI made building cheap. Deciding what to build, and for whom, is as hard as it was. The usual failure is the wrong thing, built fast, for a user nobody defined.
