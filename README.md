@@ -36,18 +36,16 @@ Three rules:
 
 ## What you get
 
-One plain markdown brief, `.living-brief/brief.md`, and its review page, `living-brief.html`. You, a teammate or a fresh agent session can read it cold. It holds:
+One markdown brief, `.living-brief/brief.md`, and its review page, `living-brief.html`. [See a real one](https://txz8096.github.io/Living-Brief/examples/parent-child-conversation.html). It holds:
 
-- Who it's for: user archetypes, and what each does differently
+- User archetypes, and what each does differently
 - Research questions, open and answered
-- Hypotheses, with status, evidence and the work that rests on each
-- Success criteria for each archetype, edge users included
-- Links to the concepts and prototypes made for it, by version
-- History: old wording, kept with what replaced it and why
+- Hypotheses, with their evidence
+- Success criteria for each archetype
+- Links to concepts and prototypes, by version
+- History: what changed and why
 
-Shape it to your project by asking: "add a Brand section with Tone of voice and a Quotes table", "drop the Market section for now", "use our brand colours". The agent writes `.living-brief/schema.json` (sections and fields) and `.living-brief/theme.css` (page styling); the generated `living-brief.html` is never hand-edited, so every customisation survives rebuilds.
-
-A made-up example. You believe people abandon setup because it's long. Three calls later, it turns out they don't trust the import step. Living Brief proposes a change in For review: the hypothesis goes from supported to contested, with the evidence against it and the work resting on it. You approve or edit, and the old wording moves to History.
+Ask the agent to add or drop sections, or to restyle the page.
 
 ## What it doesn't do
 
