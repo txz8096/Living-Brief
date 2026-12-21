@@ -27,21 +27,9 @@ Living Brief interviews you about the user, keeps one brief that never closes, a
 
 Come back whenever you have something new. Each visit starts with the agent catching up from the brief.
 
-Under the hood, the main conversation is the only writer of the brief. Each sub-task runs in a separate session that sees a short packet copied from the brief and nothing else, so side work stays out of the interview. The brief holds digested, structured content only; your raw words stay in the chat.
+Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The agent never changes Approved without your approval, and nothing is silently overwritten — old wording moves to History.
 
-Every section of the brief has two buckets: **Approved** (what you have decided, including edits you made yourself) and **For review** (new agent-generated content waiting for your decision, one numbered proposal per item). The agent never adds or changes content in Approved without your approval: new content and proposed changes land in For review first, and only your approval moves them across.
-
-### Reviewing in the browser
-
-The brief is plain markdown at `.living-brief/brief.md` (the source of truth), rendered by `tools/build_review.py` into one self-contained HTML page, `living-brief.html`, served locally at `http://127.0.0.1:8765/living-brief.html`. No Google Docs, no Drive, no OAuth, no plugin to install — Python 3 and a browser.
-
-Each For review proposal is a card whose text you can edit in place. There are only two actions: **Approve** and **Drop**. Approved items move into the section's Approved fold (closed while empty, open once it has content). The bottom tray turns your decisions into one sentence, e.g. `approve FR-1, FR-3; approve FR-5 with revised text: "…"; drop FR-2`; click **Copy** and paste it into chat. The page never writes files — the agent applies the sentence to `brief.md`, updates the sync marker, saves a snapshot, and rebuilds the page.
-
-When every proposal is decided, the page switches to a done state: the summary reads "All decided", a panel appears with the three next steps, the tray's Copy button pulses, and leaving the tab warns you first. Paste the sentence into chat and the agent:
-
-1. **Processes** your decisions — applies every approve, revised text and drop to `brief.md`, snapshots, and rebuilds the page.
-2. **Grills** you on the frontier — numbered questions about what the just-approved content unblocks or leaves open, each with a recommended answer.
-3. **Proposes 2–3 tasks** — research, a concept or prototype, a brainstorm, or a specific question. Each task you approve is triaged and dispatched as its own clean subsession.
+The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Drop**. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
 
 Three rules:
 
@@ -78,23 +66,12 @@ A made-up example. You believe people abandon setup because it's long. Three cal
 
 ## Install
 
-Clone the repo into your agent's skills folder:
+Paste this into your AI assistant:
 
-```bash
-git clone https://github.com/txz8096/Living-Brief ~/.agents/skills/living-brief
-```
+> Install the skill at https://github.com/txz8096/Living-Brief
 
-No connector setup. Then type `living brief` in a conversation. On the first run the agent creates `.living-brief/brief.md` from the template, builds `living-brief.html`, serves it on `http://127.0.0.1:8765/living-brief.html`, and opens it in your browser.
+It clones the repo into your agent's skills folder (`~/.agents/skills/living-brief`) and handles the rest. No connector setup, no accounts — Python 3 and a browser are all it needs.
 
-You can also use the page builder by hand:
-
-```bash
-# start a new brief in the current folder
-python3 ~/.agents/skills/living-brief/tools/build_review.py --init --name "My Project"
-
-# validate brief.md, build living-brief.html, serve and open it
-python3 ~/.agents/skills/living-brief/tools/build_review.py --check
-python3 ~/.agents/skills/living-brief/tools/build_review.py --serve --open
-```
+Then type `living brief` in a conversation. On the first run the agent creates `.living-brief/brief.md` from the template, builds `living-brief.html`, and opens it in your browser.
 
 Details: `references/brief-protocol.md` (brief format, buckets, marker, snapshots, review page) and `references/subsession-protocol.md`.
