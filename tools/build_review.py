@@ -4,7 +4,7 @@
 The brief is plain markdown (the only source of truth). This script parses it,
 checks it, renders <project>/living-brief.html, and can serve it on 127.0.0.1
 so the user reviews it in a browser: edit any proposal in place, click Approve
-or Drop, copy the decision sentence the page composes, paste it back into chat.
+or Decline, copy the decision sentence the page composes, paste it back into chat.
 
 Styled with the Second Look design system: Manrope / Inter / JetBrains Mono
 (embedded from assets/review-fonts.css), dark by default with a light mode
@@ -612,7 +612,7 @@ def build_page(res):
     if pending_total:
         plural = "" if pending_total == 1 else "s"
         verb = "is" if pending_total == 1 else "are"
-        body = f'{pending_total} proposal{plural} {verb} waiting for your review. Edit any wording in place, then Approve or Drop.'
+        body = f'{pending_total} proposal{plural} {verb} waiting for your review. Edit any wording in place, then Approve or Decline.'
     else:
         body = 'Nothing is waiting for review. New proposals from the agent will appear here.'
     summary = f'<p class="summary" id="summary">{lead}<span id="summary-body">{body}</span></p>'
@@ -641,7 +641,7 @@ def build_page(res):
                 f'<div class="content ic-summary editable" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Proposal {esc(p["fr"])}, editable">{body}</div>'
                 f'<div class="fix-actions card-actions">'
                 f'<button class="fix-approve" data-act="approve">Approve</button>'
-                f'<button data-act="drop">Drop</button>'
+                f'<button data-act="decline">Decline</button>'
                 f'</div></article>'
             )
         if not cards_html:
@@ -1008,7 +1008,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       <h2>All __PENDING__ proposals decided</h2>
       <ol class="done-steps">
         <li><b>Copy the decision sentence</b> from the tray below (the button is pulsing).</li>
-        <li><b>Paste it into your chat with the agent.</b> It applies every approve, revised text and drop to <code>.living-brief/brief.md</code>, updates the sync marker, snapshots the brief and rebuilds this page.</li>
+        <li><b>Paste it into your chat with the agent.</b> It applies every approve, revised text and decline to <code>.living-brief/brief.md</code>, updates the sync marker, snapshots the brief and rebuilds this page.</li>
         <li><b>Then the conversation continues.</b> The agent reads your updated brief, grills you on the gaps and open hypotheses, and proposes the next 2–3 tasks; each task you approve becomes its own subsession.</li>
       </ol>
       <p class="def">Nothing is written to disk until you paste. Refreshing or closing this tab discards the decisions below.</p>
@@ -1020,7 +1020,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
 
 <div class="tray" id="tray"__TRAY_HIDDEN__>
   <div class="tray-label"><b>Your decisions</b><span id="tray-count">0 / __PENDING__</span></div>
-  <div class="msg placeholder" id="msg">Approve or drop a proposal — the sentence to paste into chat appears here.</div>
+  <div class="msg placeholder" id="msg">Approve or decline a proposal — the sentence to paste into chat appears here.</div>
   <div class="tray-actions">
     <button class="tbtn copy" id="copy-btn">Copy</button>
     <button class="tbtn reset" id="reset-btn">Reset</button>
@@ -1046,7 +1046,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
   const summaryBodyEl = document.getElementById('summary-body');
   const donePanel = document.getElementById('done-panel');
   const INITIAL_SUMMARY = summaryBodyEl ? summaryBodyEl.textContent : '';
-  const SENTENCE_PLACEHOLDER = 'Approve or drop a proposal — the sentence to paste into chat appears here.';
+  const SENTENCE_PLACEHOLDER = 'Approve or decline a proposal — the sentence to paste into chat appears here.';
   const ALL_DONE_EMPTY = 'All decided — copy the sentence from the tray and paste it into your chat.';
 
   function frNum(fr){ return parseInt(fr.replace('FR-',''),10); }
@@ -1055,11 +1055,11 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
   // `full` carries the complete revised text to the clipboard; the tray shows a short preview.
   function message(full){
     const items = Object.entries(state).sort((a,b)=>frNum(a[0])-frNum(b[0]));
-    const approve = [], revised = [], drop = [];
+    const approve = [], revised = [], decline = [];
     for (const [fr,d] of items){
       if (d.kind === 'approve'){
         if (d.revised) revised.push([fr, d.text]); else approve.push(fr);
-      } else drop.push(fr);
+      } else decline.push(fr);
     }
     const parts = [];
     if (approve.length) parts.push('approve ' + approve.join(', '));
@@ -1068,7 +1068,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       const shown = full ? short : (short.length>90 ? short.slice(0,90)+'…' : short);
       parts.push('approve ' + fr + ' with revised text: “' + shown + '”');
     }
-    if (drop.length) parts.push('drop ' + drop.join(', '));
+    if (decline.length) parts.push('decline ' + decline.join(', '));
     return parts.join('; ');
   }
 
@@ -1100,7 +1100,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
     if (summaryBodyEl){
       if (allDone) summaryBodyEl.textContent = ALL_DONE_EMPTY;
       else if (TOTAL === 0) summaryBodyEl.textContent = INITIAL_SUMMARY;
-      else summaryBodyEl.textContent = remaining + (remaining === 1 ? ' proposal is' : ' proposals are') + ' waiting for your review. Edit any wording in place, then Approve or Drop.';
+      else summaryBodyEl.textContent = remaining + (remaining === 1 ? ' proposal is' : ' proposals are') + ' waiting for your review. Edit any wording in place, then Approve or Decline.';
     }
     document.querySelectorAll('.section').forEach(sec=>{
       const left = sec.querySelectorAll('.cards .card[data-fr]').length;
@@ -1168,7 +1168,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       card.style.transform = 'translateX(12px)';
       setTimeout(()=>{ card.remove(); refresh(); }, 220);
     } else {
-      state[fr] = { kind: 'drop' };
+      state[fr] = { kind: 'decline' };
       card.style.opacity = '0';
       card.style.transform = 'translateX(-12px)';
       setTimeout(()=>{ card.remove(); refresh(); }, 200);
@@ -1208,7 +1208,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
       return;
     }
     if (act === 'approve'){ applyDecision(card, 'approve'); return; }
-    if (act === 'drop'){ applyDecision(card, 'drop'); return; }
+    if (act === 'decline'){ applyDecision(card, 'decline'); return; }
   });
 
   copyBtn.addEventListener('click', async ()=>{

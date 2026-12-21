@@ -31,7 +31,7 @@ Come back whenever you have something new. Each visit starts with the agent catc
 
 Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The agent never changes Approved without your approval, and nothing is silently overwritten — old wording moves to History.
 
-The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Drop**. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
+The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Decline**. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
 
 Three rules:
 
