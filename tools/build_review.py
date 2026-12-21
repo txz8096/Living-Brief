@@ -508,6 +508,18 @@ def cell_html(c):
     return "<br>".join(inline_md(l) for l in c.split("\n"))
 
 
+def cjk_present(text):
+    return bool(re.search(r"[\u4e00-\u9fff]", text or ""))
+
+
+def join_hypotheses(bodies):
+    """Chinese hypotheses read as one run with ； and 。; English ones with ; and ."""
+    bodies = [b.strip().rstrip("。；;. ") for b in bodies]
+    if cjk_present("".join(bodies)):
+        return "；".join(bodies) + "。"
+    return "; ".join(bodies) + "."
+
+
 def render_content(text):
     """Pretty-print a proposal body. RQ / H lists become one clean paragraph each."""
     lines = [l.strip() for l in text.split("\n") if l.strip()]
@@ -522,8 +534,8 @@ def render_content(text):
         bodies = []
         for l in lines:
             m = re.match(r"^(H\d+) \((.*?)\):\s*(.*)$", l)
-            bodies.append(m.group(3).strip().rstrip("。；;"))
-        return f'<p class="h-run">{html.escape("；".join(bodies)) + "。"}</p>'
+            bodies.append(m.group(3).strip())
+        return f'<p class="h-run">{html.escape(join_hypotheses(bodies))}</p>'
     return "".join(f"<p>{html.escape(l)}</p>" for l in lines)
 
 
@@ -541,8 +553,8 @@ def plain_text(text):
         bodies = []
         for l in lines:
             m = re.match(r"^(H\d+) \([^)]*\):\s*(.*)$", l)
-            bodies.append(m.group(2).strip().rstrip("。；;"))
-        return "；".join(bodies) + "。"
+            bodies.append(m.group(2).strip())
+        return join_hypotheses(bodies)
     return "\n".join(lines)
 
 
@@ -672,6 +684,9 @@ def build_page(res):
         "__VERSION__": esc(marker["version"]),
         "__NEXTFR__": esc(str(marker["next_fr"])),
         "__TRAY_HIDDEN__": " hidden" if pending_total == 0 else "",
+        "__LANG__": "zh-CN" if cjk_present(res["title"] + " ".join(sec["name"] for sec in res["sections"])) else "en",
+        "__REVIEW_ONLY_LABEL__": "只看待审阅" if cjk_present(res["title"]) else "Review only",
+        "__REVIEW_ONLY_TITLE__": "只显示 For review 的提案" if cjk_present(res["title"]) else "Show only proposals waiting for review",
     }
     for k, v in replacements.items():
         page = page.replace(k, v)
@@ -679,7 +694,7 @@ def build_page(res):
 
 
 TEMPLATE = r"""<!doctype html>
-<html lang="zh-CN">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -946,7 +961,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
   <div class="bar-actions">
     <span class="bar-stat">Pending <b id="pending-count">__PENDING__</b></span>
     <span class="bar-stat">Decided <b id="decided-count">0</b></span>
-    <button type="button" class="toggle" id="review-toggle" title="只显示 For review 的提案"><span class="sw"></span>只看待审阅</button>
+    <button type="button" class="toggle" id="review-toggle" title="__REVIEW_ONLY_TITLE__"><span class="sw"></span>__REVIEW_ONLY_LABEL__</button>
     <button type="button" class="theme-btn" id="theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch to light mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
 </header>
@@ -1351,12 +1366,20 @@ def build(project):
     return 0
 
 
+def server_label(project):
+    """One server per project folder, so a second project does not replace the first one's server."""
+    import hashlib
+    digest = hashlib.sha1(str(project).encode("utf-8")).hexdigest()[:8]
+    return f"{SERVER_LABEL}.{digest}"
+
+
 def serve(project, port):
     url = f"http://127.0.0.1:{port}/{PAGE_FILE}"
+    label = server_label(project)
     if sys.platform == "darwin" and shutil.which("launchctl"):
-        subprocess.run(["launchctl", "remove", SERVER_LABEL], capture_output=True)
+        subprocess.run(["launchctl", "remove", label], capture_output=True)
         r = subprocess.run(
-            ["launchctl", "submit", "-l", SERVER_LABEL, "--",
+            ["launchctl", "submit", "-l", label, "--",
              "/usr/bin/python3", "-m", "http.server", str(port), "--bind", "127.0.0.1",
              "--directory", str(project)],
             capture_output=True, text=True)

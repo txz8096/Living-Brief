@@ -220,7 +220,7 @@ What the user sees and does:
 - `drop FR-n` → remove FR-n from For review; nothing else changes.
 - Echo back the ids applied, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
 
-If the server is not running when the user says the page will not open, start it: `python3 tools/build_review.py --project <project> --serve --open` (macOS uses `launchctl submit` under the label `com.livingbrief.preview` so it survives the shell; elsewhere it runs a detached `http.server`). If port 8765 is taken by another program, pass `--port <n>` and give the new URL.
+If the server is not running when the user says the page will not open, start it: `python3 tools/build_review.py --project <project> --serve --open` (macOS uses `launchctl submit` under a per-project label `com.livingbrief.preview.<hash>` so it survives the shell and a second project does not replace the first one's server; elsewhere it runs a detached `http.server`). If port 8765 is taken by another program, pass `--port <n>` and give the new URL.
 
 ## Showing the brief
 
