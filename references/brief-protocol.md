@@ -16,6 +16,8 @@ Every section has two buckets: **Approved** (what the user has decided) and **Fo
     snapshots/
       2026-12-20-1744.md    # copy after every write batch
     pending-*.md            # optional notes saved between syncs
+    schema.json             # optional: custom sections and fields for this project
+    theme.css               # optional: CSS appended to the review page
   living-brief.html         # built from brief.md; served at http://127.0.0.1:8765/living-brief.html
 ```
 
@@ -62,12 +64,12 @@ How to use: fill only what you can back up. Label every claim as a fact (with a 
 Rules of the format (the parser in `tools/build_review.py` enforces them):
 
 - `# <Project> — Living Brief` is the title; `**Key:** value` lines at the top are the callout (`Project`, `Owner / date / status`, `Decision this brief informs`, `Final approver`, `Last synced`).
-- `## <Section>` for the seven sections, in order: `Background`, `Product`, `Users`, `Market`, `Design Goals`, `Constraints & Risks`, `Living Brief`.
+- `## <Section>` for the seven default sections, in order: `Background`, `Product`, `Users`, `Market`, `Design Goals`, `Constraints & Risks`, `Living Brief` — plus any custom sections the project added in `.living-brief/schema.json` (see §Customising the brief).
 - `### Approved` then one `#### <field heading>` per field, followed by its value: a line of text, `— Not decided yet` while empty, or a markdown table for table fields.
 - `### For review` then the review table `| # | Proposed content or change | Field | Source | Decision |`, one row per FR id. Empty table: `| — | Nothing waiting for review | — | — | — |`.
 - Inside a table cell, use `<br>` for line breaks and `\|` for a literal pipe. RQ lines (`RQ1: …（route: …）`) and hypothesis lines (`H1 (open): …`) are stored one per `<br>`-separated line in a single FR cell; the page renders questions as a numbered paragraph and hypotheses as one `；`-separated paragraph, without route chips.
 
-### The seven sections and their fields
+### The default seven sections and their fields
 
 | Section | Fields (bold label; table header where it is a table) |
 |---|---|
@@ -97,7 +99,7 @@ Columns: **#** the FR id; **Proposed content or change** the item itself (or old
 
 | Bucket | Holds | How content gets there |
 |---|---|---|
-| Approved | What the user has decided | Only by the user's approval: the main session moves an item here when the user approves it on the review page or in chat; or the user edits Approved directly in `brief.md` |
+| Approved | What the user has decided | Only by the user's approval: the main session moves an item here when the user approves it on the review page or in chat; the user edits Approved directly in `brief.md`; or the user makes a doc-style edit on the review page (`edit`, `fill`, `clear`, row/field/section clauses) |
 | For review | New agent-generated or agent-digested content the user has not confirmed: digested dictation, interview digests, merged subsession blocks, proposed updates to approved items | The agent writes here first. Every row has an FR id, the target field and action, and its source |
 
 Rules:
@@ -107,13 +109,13 @@ Rules:
   - On the page: **Approve** approves the proposal as written (`approve FR-12`). Editing the body in place, then **Approve**, sends `approve FR-12 with revised text: "<the full text>"`. **Decline** sends `decline FR-12`. The tray composes one sentence; the user clicks **Copy** and pastes it into chat. Applying it is the main session's job.
   - In chat: "approve FR-12", "approve all" (every FR id listed in the agent's latest message), "approve FR-12 and FR-14", or an edited version. A bare "yes" to a question approves only the FR ids the agent named in that message; the agent echoes back the ids it applied.
   - A revised text replaces the proposal's body before it is applied; for a table `add` (RQ, H, claims, evidence, concepts) split the revised text back into rows as the template says (numbered RQ lines → `RQ1…` rows, `；`-separated hypotheses → `H1…` rows). When unsure, confirm the mapping in one line in the reply.
-- **Changing something already approved is a new proposal.** Never rewrite Approved in place. The FR row shows old → new with the evidence that caused it. On approval, apply the change and move the old wording to History. On decline, remove the FR row; Approved stays as it was. If the user has edited the "old" wording since the row was written, rebuild the row against the current wording (or decline it and say so).
+- **Changing something already approved is a new proposal — unless the user made the change themselves.** Agent-initiated rewrites of Approved arrive as For review rows showing old → new with the evidence that caused it. Never rewrite Approved in place on the agent's own initiative. On approval, apply the change and move the old wording to History. On decline, remove the FR row; Approved stays as it was. If the user has edited the "old" wording since the row was written, rebuild the row against the current wording (or decline it and say so). User-initiated edits (in `brief.md` or via the page's doc-style clauses) are authoritative and applied as written, with History rows for replaced or removed wording.
 - **Two proposals for the same item** are either merged into one row or ordered: the later one shows old → new against the earlier one's outcome.
 - **FR ids are global and never reused.** `FR-1`, `FR-2`, … across the whole brief and all engagements. The sync marker carries the counter (`next FR: <n>`); it is bumped the moment rows are written, not at approval. Mirror it as `next_fr: <n>` in the pointer file. Deleting or approving a row never frees its id.
 - **Batching.** A list of related items (e.g. the first 8–15 research questions) may be one FR row listing them numbered; on approval each item becomes its own row in the target table. Keep rows readable: one idea per row unless it is a list of the same kind.
 - **History records approved changes only.** Pending or declined proposals never enter History. A History row is written when approved content is replaced or its status changes: a hypothesis status change, a concept marked `superseded`, a changed success criterion or archetype, replaced wording, and a user edit in Approved that replaces approved wording. Pure additions (filling a field for the first time, a new RQ row, a new evidence row) don't write History.
 - **Digested, not verbatim.** The brief holds structured statements (one-line ask, archetype block, RQ row). Raw dictation, chat answers, links and transcripts stay in the chat history. A For review row's `Source` names where the item came from (e.g. `dictation 2026-12-20`, `interview 2026-12-20`, `Evidence E3`), not the raw text.
-- **User edits are authoritative.** Any user edit in `brief.md` is kept; the agent never reverts it. An edit inside Approved is approved as written; if it replaces approved wording, add a History row on the next sync and report it in What changed.
+- **User edits are authoritative.** Any user edit in `brief.md`, and any doc-style clause from the review page, is kept; the agent never reverts it. An edit inside Approved is approved as written; if it replaces approved wording, add a History row on the next sync (or when applying the page sentence) and report it in What changed.
 - **The top callout is meta, not bucketed.** Project, Owner / date / status, Decision this brief informs and Final approver are filled at creation from what the user said. The agent changes Decision or Final approver only with the user's confirmation; user edits there are authoritative.
 
 What goes where:
@@ -162,7 +164,7 @@ Without snapshots (no project folder) edits can't be detected: ask the user what
 
 ## Section layout
 
-The brief uses the seven sections above, each with Approved and For review. Refer to sections by name (e.g. "Background → Approved", "Design Goals → Research questions"), never by a number.
+The brief uses the sections above, each with Approved and For review, plus any custom sections from `schema.json`. Refer to sections by name (e.g. "Background → Approved", "Design Goals → Research questions"), never by a number.
 
 ## Concepts & prototypes
 
@@ -202,16 +204,60 @@ The brief does not make or store concepts and prototypes. It keeps a link to eac
 
 If a Google Doc brief already exists from an earlier version of this skill, leave it alone; write new material to `.living-brief/brief.md` and mention in one line that the local brief is now the source of truth.
 
+## Customising the brief
+
+The default schema is the seven sections and their fields. A project can reshape it by prompting the agent; the customisation lives in `.living-brief/`, never in `living-brief.html` (a build output, overwritten on every rebuild) and never by editing `tools/build_review.py`.
+
+### `.living-brief/schema.json`
+
+Read by `build_review.py` on every `--check`, `--emit-template`, `--schema`, `--init` and build. All keys are optional:
+
+```json
+{
+  "sections": [
+    {"name": "Brand", "after": "Product", "fields": [
+      {"label": "Tone of voice", "hint": "three words, and one line on what it rules out"},
+      {"label": "Quotes", "hint": "verbatim from users, with a source", "table": ["Who", "Quote", "Source"]}
+    ]},
+    {"name": "Users", "fields": [
+      {"label": "Quotes", "hint": "what users actually said", "table": ["Who", "Quote", "Source"]}
+    ]}
+  ],
+  "remove_sections": ["Market"],
+  "remove_fields": [{"section": "Users", "field": "Secondary & edge users"}],
+  "rename_sections": [{"from": "Market", "to": "Market & competition"}],
+  "rename_fields": [{"section": "Users", "field": "Pain points", "to": "Frustrations"}]
+}
+```
+
+- A section whose `name` or `slug` matches an existing one **appends** its `fields` to that section; `"replace_fields": true` swaps them instead. A new name **creates** a section: `slug` is derived from the name if omitted; `after` places it right after the named section (otherwise it is appended).
+- A field is `{"label", "hint"?, "key"?, "display"?, "aliases"?, "table"?}`. `label` is the `#### <heading>` in `brief.md` and the default UI label; `hint` is the small description under it; `table` is a list of column names (the field becomes a markdown table with that header). Fields and sections cannot be empty, and names must not collide.
+- `remove_sections` / `remove_fields` delete blocks from the schema; the matching blocks must then be removed from `brief.md` too (approved content there is deleted — confirm with the user, snapshot before and after).
+- `rename_sections` / `rename_fields` change the display name (and the `## <Name>` / `#### <field>` heading) without touching content. The matching heading and any `<Section> →` targets in `brief.md` must be renamed in the same batch.
+- `tools/build_review.py --schema` prints the merged schema; `--emit-template` prints a blank brief already shaped by it (copy any new section's block from there into `brief.md`). Schema problems are reported as `schema.json: …` lines and fail `--check`.
+
+Custom sections work exactly like the defaults: `## <Name>`, `### Approved` with one `#### <field>` per field, `### For review` with the standard five-column table. For review rows target them with `<Section> → <field> · add|replace|status change`. FR ids stay global across all sections.
+
+### `.living-brief/theme.css`
+
+Plain CSS appended inside the page's `<style>` after the built-in rules, re-applied on every rebuild. It can override the design tokens (`:root { --accent: …; --bg: …; }`, `:root[data-mode="light"] { … }`) or target any class on the page (`.part-head h2`, `.icard`, `.field`, `.tbl`, `#brand`, …). It must not hide the review controls (Approve, Decline, the tray, the Copy button) or break the decision sentence — customisation never changes the review contract.
+
 ## The review page
 
 `living-brief.html` is built from `brief.md` by `tools/build_review.py` (one file, no network). Served locally it lives at `http://127.0.0.1:8765/living-brief.html`; opening the file directly (`file://`) also works — only the Copy button's clipboard permission is more reliable on `127.0.0.1`.
 
 What the user sees and does:
 
-- Sidebar with the seven sections (names only), scroll-spy highlight; top bar with Pending / Decided counts, a "只看待审阅" toggle, and a dark/light switch.
+- Sidebar with the sections (names only; the seven defaults plus any custom ones), scroll-spy highlight; top bar with Pending / Decided counts, a "只看待审阅" toggle, and a dark/light switch.
 - Each section: **Approved** as a fold (closed while empty; open when it has content) and **For review** as cards.
-- Each card: FR number, one-line title, target field, source; the body is editable in place. Editing shows a `↺` restore button. Only two actions: **Approve** and **Decline**. Approving moves the item into the section's Approved fold (with `FR-n · approved` or `FR-n · approved with revised text`) and opens the fold; declining removes the card from For review.
-- The bottom tray composes the decision sentence from every decision made in the session: `approve FR-1, FR-3; approve FR-5 with revised text: "<text>"; decline FR-2`. **Copy** puts the full sentence (not the truncated preview) on the clipboard; **Reset** clears the session.
+- Each card: FR number, one-line title, target field, source; the body is editable in place. Editing shows a `↺` restore button. The card actions are **Approve** and **Decline**. Approving moves the item into the section's Approved fold (with `FR-n · approved` or `FR-n · approved with revised text`) and opens the fold; declining removes the card from For review.
+- **Approved content behaves like a doc.** Every approved field can be edited directly on the page, not just approved or declined:
+  - **Text fields**: click the content to edit it in place (an `edited` marker appears). Clearing the whole field back to empty resets it to `— Not decided yet`. An empty field has `＋ Add` to write the first content.
+  - **Table fields**: click any cell to edit the row; `＋ Add row` appends a row; a row's `✕` deletes it (hover or focus to reveal); deleting the last row restores the empty state.
+  - **Fields**: each field's `✎` renames it inline; `✕` deletes the field. `＋ Add a field to <Section>` adds a new text or table field (`Name` or `Name: table`).
+  - **Sections**: `＋ Add section` in the sidebar adds a section with its fields right away; the section header's `✎` renames it, `✕` removes it.
+  - Deleting shows a toast with **Undo**. Nothing is saved until the sentence is pasted into chat, like every other action.
+- The bottom tray composes the decision sentence from every decision made in the session: `approve FR-1, FR-3; approve FR-5 with revised text: "<text>"; decline FR-2; edit Background → The ask, in one sentence with: "…"; …`. **Copy** puts the full sentence (not the truncated preview) on the clipboard; **Reset** clears the session.
 - **Done state.** When every proposal has been approved or declined (`Pending 0`, progress 100%): the opening summary switches to "All decided — copy the sentence from the tray and paste it into your chat."; a **done panel** appears at the top with the three next steps (copy the sentence, paste it into chat so the agent processes it, then continue the conversation: the agent grills on the gaps and proposes tasks that become subsessions); each section's For review shows "Decided — copy the sentence from the tray and paste it into your chat."; the tray's Copy button pulses. Leaving or refreshing with undecided-to-chat state warns once (`beforeunload`); the decisions are not saved anywhere until pasted.
 
 **The page never writes files.** The only way decisions reach the brief is the user pasting that sentence into chat (or telling the agent in words). When a message begins with `approve …` / `decline …` in this format — or the user says to process their decisions / latest input — treat it as the user's decision on the review page, then run `SKILL.md` step 7 (process → grill → propose tasks):
@@ -220,7 +266,19 @@ What the user sees and does:
 - `approve FR-n with revised text: "<text>"` → apply FR-n with `<text>` as the approved content instead of the row's body.
 - `decline FR-n` → remove FR-n from For review; nothing else changes.
 - `drop FR-n` → same as `decline FR-n`; accept it for sentences copied from a page built before the rename.
-- Echo back the ids applied, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
+- `edit <Section> → <field> with: "<text>"` → replace that approved field's text with `<text>` (it is the user's own direct edit, so it lands straight in Approved; move the replaced wording to History when it replaced approved wording).
+- `fill <Section> → <field> with: "<text>"` → same as `edit`, for a field that was empty.
+- `clear <Section> → <field>` → reset the field to `— Not decided yet` (History row for the removed approved wording).
+- `edit row in <Section> → <field>: "<old>" → "<new>"` → swap that row in the approved table (cells separated by ` | `); History row for the replaced wording.
+- `add row to <Section> → <field>: "<cells>"` → append a row (` | `-separated cells, mapped to the field's columns).
+- `delete row in <Section> → <field>: "<cells>"` → remove the matching row from the approved table (History row).
+- `add field <Section> → <field>` / `add field <Section> → <field> (table: Col A, Col B)` → add the field to `schema.json` and to `brief.md` (the `#### <field>` heading; table header if table). A trailing `with: "<text>"` (or a separate `fill` clause) carries the approved content typed into the new field.
+- `rename field <Section> → <from> to <to>` → rename in `schema.json` (`rename_fields`) and the `####` heading in `brief.md`.
+- `delete field <Section> → <field>` → remove in `schema.json` (`remove_fields`) and delete its block from `brief.md`.
+- `add section <Name> with fields: <field>, <field> (table: …)` → add the section to `schema.json` (after the last section) and its block to `brief.md` (use `--emit-template` to copy the block shape). If the sentence also carries edits for that section's fields, apply them in the same batch.
+- `rename section <from> to <to>` → `rename_sections` in `schema.json` and the `##` heading + `<Section> →` targets in `brief.md`.
+- `delete section <Name>` → remove it from `schema.json` (`remove_sections`) and delete its block from `brief.md` (approved content there is deleted; confirm only if the sentence is ambiguous — the user asked for it explicitly on the page).
+- Every doc-style action is the user's own edit: apply it directly to Approved (never a new For review row), write History rows for replaced or removed approved wording, keep user edits authoritative. Echo back the ids applied and the changes made, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
 
 If the server is not running when the user says the page will not open, start it: `python3 tools/build_review.py --project <project> --serve --open` (macOS uses `launchctl submit` under a per-project label `com.livingbrief.preview.<hash>` so it survives the shell and a second project does not replace the first one's server; elsewhere it runs a detached `http.server`). If port 8765 is taken by another program, pass `--port <n>` and give the new URL.
 

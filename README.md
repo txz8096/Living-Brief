@@ -31,12 +31,12 @@ Come back whenever you have something new. Each visit starts with the agent catc
 
 Every section of the brief has two buckets: **Approved** (what you have decided) and **For review** (new agent content waiting for your decision). The agent never changes Approved without your approval, and nothing is silently overwritten — old wording moves to History.
 
-The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Decline**. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
+The brief is plain markdown at `.living-brief/brief.md`, rendered as one self-contained HTML page, `living-brief.html`. On the page, each For review item is a card: edit it in place, then **Approve** or **Decline**. Approved content works like a doc: click to edit in place, clear a field, add or delete table rows, rename or delete fields, and add, rename or delete sections. Copy the decision sentence into chat and the agent applies it, rebuilds the page, then grills you on what the decision opens up and proposes 2–3 next tasks.
 
 Three rules:
 
 - **"Yes" approves the brief, never the build.** Answering a question or approving a For review item writes to the brief and starts nothing.
-- **Nothing is silently overwritten.** An approved item changes only through a For review proposal you accept; the old wording moves to History.
+- **Nothing is silently overwritten.** Agent-proposed changes to an approved item arrive as a For review proposal. Your own edits on the review page (or in `brief.md`) land in Approved as written. Either way, the old wording moves to History.
 - **Nothing invented is presented as fact.** Every claim is marked fact, assumption or guess. A gap becomes an open question.
 
 ## What you get
@@ -49,6 +49,8 @@ One markdown brief and its review page, that you, a teammate or a fresh agent se
 - Success criteria for each archetype, edge users included
 - Links to the concepts and prototypes made for it, by version
 - History: old wording, kept with what replaced it and why
+
+Shape it to your project by asking: "add a Brand section with Tone of voice and a Quotes table", "drop the Market section for now", "use our brand colours". The agent writes `.living-brief/schema.json` (sections and fields) and `.living-brief/theme.css` (page styling); the generated `living-brief.html` is never hand-edited, so every customisation survives rebuilds.
 
 A made-up example. You believe people abandon setup because it's long. Three calls later, it turns out they don't trust the import step. Living Brief puts a For review proposal in Design Goals: the hypothesis goes from supported to contested, with the evidence against it and the work resting on it. You accept or edit; the old wording moves to History, and the new version lands in Approved.
 
