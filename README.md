@@ -12,13 +12,17 @@ AI made building cheap. Deciding what to build, and for whom, is as hard as it w
 
 ## How it differs
 
+While you define a product, your user research, concept brainstorms and hypotheses sink into agent chats and scattered documents.
+
 | Existing tools | What they do | Where they stop |
 |---|---|---|
 | `grill-me`, superpowers brainstorming, Spec Kit `/clarify` | Interview you about a plan | The answers stay in chat, or in a spec that goes stale. They test the plan. They don't check whether you know who the user is. |
 | PRD templates, brief generators | Write a document once | The document doesn't change when you learn something |
 | Synthetic-user tools | Generate personas | The personas look researched and aren't |
 
-Living Brief interviews you about the user, keeps one brief that never closes, and shows you which work rested on a belief when new evidence contradicts it.
+Living Brief interviews you about the user and keeps one brief as the single source of truth: a summary of everything you've learned, with links to the research, concepts and prototypes behind it. When new evidence contradicts a belief, it shows you which work rested on it.
+
+It also works from the brief on its own initiative. It proposes the next tasks and, for each one you approve, starts a sub-session to do it: what online communities say about a research question, a competitor analysis, a literature review.
 
 ## How it works
 
