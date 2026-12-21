@@ -22,6 +22,8 @@ While you define a product, your user research, concept brainstorms and hypothes
 
 Living Brief interviews you about the user and keeps one brief as the single source of truth: a summary of everything you've learned, with links to the research, concepts and prototypes behind it. When new evidence contradicts a belief, it shows you which work rested on it.
 
+It also works from the brief on its own initiative. It proposes the next tasks and, for each one you approve, starts a sub-session to do it: what online communities say about a research question, a competitor analysis, a literature review.
+
 ## How it works
 
 1. **Drop in with anything.** Type `living brief` with an idea, a note or a link. The agent reads the brief, then asks only what it can't answer.
