@@ -26,14 +26,14 @@ Every section of the brief has two buckets: **Approved** (what you have decided)
 
 1. **Drop in with anything.** Type `living brief` with a rough idea, a note, a link or a call transcript. The first time, talk for a few minutes. The agent catches up from the brief, then asks only what the brief can't answer. It pushes back on vague answers: "busy professionals" isn't a user until you say what they do differently. What you say goes into For review as digested statements; your raw words stay in the chat.
 2. **Approve sub-tasks.** Work that would pull the interview off course runs in its own thread: research, a concept or prototype, a specific question, or a brainstorm if you ask for one or are stuck. The agent proposes up to three. Nothing runs without your yes.
-3. **Review what changed.** Findings come back with their sources, and each concept or prototype with a link and a version. Each For review item is a card on the page: edit it in place, then **Approve** or **Decline**. The page writes your decisions as one sentence; copy it into chat. The agent applies it, grills you on what your decisions open up, and proposes two or three next tasks.
+3. **Review what changed.** Findings come back with their sources, and each concept or prototype with a link and a version. Each For review item is a card on the page: edit it in place, then **Approve** or **Decline**. Approved content works like a doc: click to edit in place, add or delete table rows, and add, rename or delete fields and sections. The page writes your decisions as one sentence; copy it into chat. The agent applies it, grills you on what your decisions open up, and proposes two or three next tasks.
 
 Come back whenever you have something new. Each visit starts at step 1.
 
 Three rules:
 
 - **"Yes" approves the brief, never the build.** Answering a question or approving an item writes to the brief and starts nothing.
-- **Nothing is silently overwritten.** The agent changes approved content only through a proposal you accept. The old wording moves to History.
+- **Nothing is silently overwritten.** Agent-proposed changes to an approved item arrive as a For review proposal. Your own edits on the review page (or in `brief.md`) land in Approved as written. Either way, the old wording moves to History.
 - **Nothing invented is presented as fact.** Every claim is marked fact (with its source), assumption or guess. A gap becomes an open question.
 
 ## What you get
@@ -46,6 +46,8 @@ One plain markdown brief, `.living-brief/brief.md`, and its review page, `living
 - Success criteria for each archetype, edge users included
 - Links to the concepts and prototypes made for it, by version
 - History: old wording, kept with what replaced it and why
+
+Shape it to your project by asking: "add a Brand section with Tone of voice and a Quotes table", "drop the Market section for now", "use our brand colours". The agent writes `.living-brief/schema.json` (sections and fields) and `.living-brief/theme.css` (page styling); the generated `living-brief.html` is never hand-edited, so every customisation survives rebuilds.
 
 A made-up example. You believe people abandon setup because it's long. Three calls later, it turns out they don't trust the import step. Living Brief proposes a change in For review: the hypothesis goes from supported to contested, with the evidence against it and the work resting on it. You approve or edit, and the old wording moves to History.
 
