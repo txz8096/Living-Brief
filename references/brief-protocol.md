@@ -79,7 +79,7 @@ Rules of the format (the parser in `tools/build_review.py` enforces them):
 | Market | Competitors & references · Market goals · What we know, assume, and don't know (**Claims table**: Claim · Label · Source · Confidence) |
 | Design Goals | Definition of done · Success criteria (Archetype · What "solved" looks like · How we'll measure · Baseline · Target) · Research questions (# · Question · Route · Status · Answer / source) · Hypotheses (ID · Hypothesis · Status · Evidence for · Evidence against · What would change our mind · Work resting on it) · Riskiest assumption |
 | Constraints & Risks | Constraints · Risks & dependencies · What to avoid · Authority (if an agent reads this brief) |
-| Open Questions & Next Steps | Open questions & next steps |
+| Open Questions & Next Steps | Open questions · Next steps |
 | Log | Evidence log (ID · Date · Finding · Source · Bears on (H/RQ)) · History (Date · What changed · Old wording · New wording · Why / evidence) · Concepts & prototypes (ID · Name · Version · Link · Date · Tests (hypothesis / RQ id) · Status · Note) · Decisions & stakeholders |
 
 Field names in `Field` cells must match these headings (case-insensitive; `The ask` / `The problem` are accepted aliases; the claims table is `claims` or `What we know, assume, and don't know`). Use `→` between section and field and `·` before the action.
@@ -147,7 +147,7 @@ The `**Last synced:**` line in the top callout. Keep it as the last callout line
 - `awaiting review` counts pending FR rows across all For review tables (rows with an FR id; the empty-state row never counts). Recount it on every write batch.
 - `next FR` is the next free FR id, bumped the moment new rows are written.
 - The marker is rewritten **after** the batch's content writes, as the last write of the batch. Proposal-only batches update the date, the count and `next FR`; approval batches bump `vN` and update the count.
-- **Older briefs.** A brief with a `## Living Brief` section predates the split into `Open Questions & Next Steps` and `Log`. `--check` says so; run `python3 tools/build_review.py --project <project> --migrate` once. It saves a snapshot, moves the fields and FR rows into the two sections, rewrites `Living Brief →` targets, and changes no wording. Tell the user it happened. A project whose `schema.json` renames or reshapes `Living Brief` is not converted for you: update its `schema.json` by hand.
+- **Older briefs.** A brief with a `## Living Brief` section predates the split into `Open Questions & Next Steps` and `Log`. `--check` says so; run `python3 tools/build_review.py --project <project> --migrate` once. It saves a snapshot, moves the fields and FR rows into the two sections, rewrites `Living Brief →` targets, and changes no wording. The old `Open questions & next steps` field becomes `Open questions`; `Next steps` starts empty, so offer to move next-step items into it as For review rows. Tell the user it happened. It refuses, and changes nothing, in two cases: loose lines in the old section that belong to no field (move or delete them first), and a `schema.json` that names `Living Brief` (point each such entry at `Open Questions & Next Steps` or `Log`, or drop it, then run `--migrate` again).
 - `tools/build_review.py --check` fails if `awaiting review` does not equal the number of FR rows, if `next FR` is not above every used id, if a Decision is not `—`, if ids are duplicated, or if the marker is malformed. Fix `brief.md` until `--check` passes, then build.
 
 ## Snapshots and "What changed"

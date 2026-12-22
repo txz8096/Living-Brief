@@ -125,7 +125,9 @@ SECTIONS = [
     {
         "name": "Open Questions & Next Steps", "slug": "open-questions",
         "fields": [
-            F("Open questions & next steps", "what is still unanswered — owner, by when, route"),
+            F("Open questions", "what is still unanswered — owner, by when, route",
+              aliases=("Open questions & next steps",)),
+            F("Next steps", "what happens next — owner, by when"),
         ],
     },
     {
@@ -148,7 +150,7 @@ EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
 
 # ---------------------------------------------------------------- project schema & theme
 #
-# The seven sections above are the defaults. A project can customise them for itself,
+# The eight sections above are the defaults. A project can customise them for itself,
 # without touching this script or the generated HTML, with two files in .living-brief/:
 #
 #   schema.json   add sections, add/remove fields, reorder sections, drop a section
@@ -197,7 +199,7 @@ def _build_field(spec, where, problems):
 
 
 def load_schema(project):
-    """Return (sections, problems): the built-in seven merged with `.living-brief/schema.json`."""
+    """Return (sections, problems): the built-in eight merged with `.living-brief/schema.json`."""
     sections = default_sections()
     path = project / STATE_DIR / SCHEMA_FILE
     problems = []
@@ -2184,7 +2186,7 @@ def load_brief(project):
     res["schema_problems"] = schema_problems
     res["theme"] = load_theme(project)
     problems = validate(res)
-    if any(p.startswith("unknown section heading: ## " + LEGACY_SECTION) for p in problems):
+    if any(LEGACY_SECTION.lower() in p.lower() and "unknown section" in p for p in problems):
         problems.insert(0, f"this brief still has the old “{LEGACY_SECTION}” section, now split into "
                            f"“{OPEN_SECTION}” and “{LOG_SECTION}” — run: build_review.py --project <project> --migrate")
     return path, res, problems
@@ -2193,47 +2195,66 @@ def load_brief(project):
 LEGACY_SECTION = "Living Brief"
 OPEN_SECTION = "Open Questions & Next Steps"
 LOG_SECTION = "Log"
-OPEN_FIELD = "Open questions & next steps"
+OLD_OPEN_FIELD = "Open questions & next steps"
+OPEN_FIELD = "Open questions"
+NEXT_FIELD = "Next steps"
 
 
 def migrate_text(text):
     """Split the old `## Living Brief` section into `## Open Questions & Next Steps` and `## Log`.
-    Returns (new_text, changed). Content is moved, never rewritten."""
-    lines = text.splitlines()
-    start = next((i for i, l in enumerate(lines) if norm_label(strip_emoji(l[3:])) == norm_label(LEGACY_SECTION)
-                  and l.startswith("## ")), None)
+    Returns (new_text, changed, problems). Content is moved, never reworded; with problems nothing changes."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.replace("\r\n", "\n").split("\n")
+    legacy = norm_label(LEGACY_SECTION)
+    start = next((i for i, l in enumerate(lines) if l.startswith("## ") and norm_label(strip_emoji(l[3:])) == legacy), None)
     if start is None:
-        return text, False
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ") or lines[i].strip() == "---"), len(lines))
+        return text, False, []
+    nxt = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), None)
+    if nxt is not None:
+        end = nxt
+        while end - 1 > start and lines[end - 1].strip() in ("", "---"):
+            end -= 1
+    else:
+        last_table = max((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("|")), default=start)
+        end = next((i for i in range(last_table + 1, len(lines)) if lines[i].strip() == "---"), len(lines))
     block = lines[start + 1:end]
 
-    fields, review_rows = [], []      # fields: [(heading, [body lines])]
-    bucket, cur = None, None
-    for l in block:
-        if l.startswith("### "):
-            bucket = norm_label(strip_emoji(l[4:])); cur = None
-            continue
-        if bucket == "approved":
-            if l.startswith("#### "):
-                cur = (l[5:].strip(), []); fields.append(cur)
-            elif cur is not None:
-                cur[1].append(l)
-        elif bucket == "for review" and l.strip().startswith("|"):
-            review_rows.append(l)
-    data_rows = [r for r in review_rows if re.match(r"^\|\s*FR-\d+\s*\|", r.strip())]
-
     def is_open(name):
-        return norm_label(name) == norm_label(OPEN_FIELD)
+        return norm_label(name) in (norm_label(OLD_OPEN_FIELD), norm_label(OPEN_FIELD))
 
     def retarget(row):
-        cells = split_row(row)
-        m = re.match(r"^(.*?)\s*(?:→|->)\s*(.*?)\s*·\s*(.+)$", cells[2].strip()) if len(cells) > 2 else None
-        if not m or norm_label(m.group(1)) != norm_label(LEGACY_SECTION):
+        """Rewrite only the Field cell (third cell) of a For review row."""
+        cuts = [m.start() for m in re.finditer(r"(?<!\\)\|", row)]
+        if len(cuts) < 4:
             return row, None
-        to_open = is_open(m.group(2))
-        sec = OPEN_SECTION if to_open else LOG_SECTION
-        old = re.search(r"\|\s*" + re.escape(m.group(1).strip()) + r"\s*(?:→|->)", row)
-        return row[:old.start()] + "| " + sec + " →" + row[old.end():], to_open
+        cell = row[cuts[2] + 1:cuts[3]]
+        m = re.match(r"^(\s*)(.*?)\s*(?:→|->)\s*(.*?)(\s*·.*)$", cell)
+        if not m or norm_label(m.group(2)) != legacy:
+            return row, None
+        to_open = is_open(m.group(3))
+        target = f"{OPEN_SECTION} → {OPEN_FIELD}" if to_open else f"{LOG_SECTION} → {m.group(3)}"
+        return row[:cuts[2] + 1] + m.group(1) + target + m.group(4) + row[cuts[3]:], to_open
+
+    fields, data_rows, stray = [], [], []      # fields: [(heading, [body lines])]
+    bucket, cur = None, None
+    for l in block:
+        t = l.strip()
+        if l.startswith("### "):
+            bucket = norm_label(strip_emoji(l[4:])); cur = None
+        elif bucket == "approved" and l.startswith("#### "):
+            cur = (l[5:].strip(), []); fields.append(cur)
+        elif bucket == "approved" and cur is not None:
+            cur[1].append(l)
+        elif bucket == "for review" and re.match(r"^\|\s*FR-\d+\s*\|", t):
+            data_rows.append(l)
+        elif bucket == "for review" and t.startswith("|") and (
+                is_sep_row(split_row(t)) or EMPTY_REVIEW in t or norm_label(split_row(t)[0]) == norm_label(REVIEW_HEADERS[0])):
+            pass
+        elif t:
+            stray.append(t)
+    if stray:
+        return text, False, [f"{len(stray)} line(s) in the old “{LEGACY_SECTION}” section are not part of a field or of the "
+                             f"For review table — move or delete them, then run --migrate again: " + " / ".join(x[:60] for x in stray[:3])]
 
     open_rows, log_rows = [], []
     for r in data_rows:
@@ -2243,29 +2264,28 @@ def migrate_text(text):
     def section(name, flds, rows):
         out = [f"## {name}", "", "### Approved", ""]
         for heading, body in flds:
+            body = list(body)
             while body and not body[-1].strip():
-                body = body[:-1]
+                body.pop()
             while body and not body[0].strip():
-                body = body[1:]
+                body.pop(0)
             out += [f"#### {heading}", ""] + (body or [EMPTY_FIELD]) + [""]
         out += ["### For review", "", "| " + " | ".join(REVIEW_HEADERS) + " |", "|---|---|---|---|---|"]
         out += rows or [f"| — | {EMPTY_REVIEW} | — | — | — |"]
-        out += [""]
         return out
 
-    open_fields = [f for f in fields if is_open(f[0])] or [(OPEN_FIELD, [])]
+    open_fields = [(OPEN_FIELD, body) for name, body in fields if is_open(name)] or [(OPEN_FIELD, [])]
+    open_fields.append((NEXT_FIELD, []))
     log_fields = [f for f in fields if not is_open(f[0])]
-    new_block = section(OPEN_SECTION, open_fields, open_rows) + [""] + section(LOG_SECTION, log_fields, log_rows)
-    if end < len(lines) and lines[end].strip() == "---":
+    new_block = section(OPEN_SECTION, open_fields, open_rows) + ["", ""] + section(LOG_SECTION, log_fields, log_rows)
+    tail = lines[end:]
+    if tail and tail[0].strip():
         new_block += [""]
-    rest = []
-    for l in lines[:start] + ["\0"] + lines[end:]:
-        if re.match(r"^\|\s*FR-\d+\s*\|", l.strip()):
-            l = retarget(l)[0]
-        rest.append(l)
-    i = rest.index("\0")
-    out = rest[:i] + new_block + rest[i + 1:]
-    return "\n".join(out) + ("\n" if text.endswith("\n") else ""), True
+
+    def fix(ls):
+        return [retarget(l)[0] if re.match(r"^\|\s*FR-\d+\s*\|", l.strip()) else l for l in ls]
+
+    return nl.join(fix(lines[:start]) + new_block + fix(tail)), True, []
 
 
 def migrate(project):
@@ -2273,16 +2293,29 @@ def migrate(project):
     if not path.exists():
         print(f"error: {path} does not exist", file=sys.stderr)
         return 1
-    text = path.read_text(encoding="utf-8")
-    new, changed = migrate_text(text)
+    with open(path, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    schema = project / STATE_DIR / "schema.json"
+    if schema.exists() and LEGACY_SECTION.lower() in schema.read_text(encoding="utf-8").lower():
+        print(f"error: {schema} names the old “{LEGACY_SECTION}” section, so this brief is not converted for you.\n"
+              f"  Edit schema.json first: point each entry that names “{LEGACY_SECTION}” at “{OPEN_SECTION}” or “{LOG_SECTION}” "
+              f"(or drop it), then run --migrate again.", file=sys.stderr)
+        return 1
+    new, changed, problems = migrate_text(text)
+    if problems:
+        for p in problems:
+            print("error: " + p, file=sys.stderr)
+        return 1
     if not changed:
         print(f"nothing to migrate in {path}")
         return 0
     snaps = path.parent / "snapshots"
     snaps.mkdir(exist_ok=True)
     snap = snaps / (time.strftime("%Y-%m-%d-%H%M") + "-before-migrate.md")
-    snap.write_text(text, encoding="utf-8")
-    path.write_text(new, encoding="utf-8")
+    with open(snap, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(new)
     print(f"migrated {path}  (“{LEGACY_SECTION}” → “{OPEN_SECTION}” + “{LOG_SECTION}”; snapshot {snap.name})")
     return 0
 

@@ -206,7 +206,11 @@ This file is the blank `brief.md` structure: the same output as `tools/build_rev
 
 ### Approved
 
-#### Open questions & next steps
+#### Open questions
+
+— Not decided yet
+
+#### Next steps
 
 — Not decided yet
 
