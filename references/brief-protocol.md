@@ -188,6 +188,12 @@ The brief does not make or store concepts and prototypes. It keeps a link to eac
 - **Read the brief before every write.** Put a logical step in one batch: write the rows, then rewrite the marker, then snapshot. Re-read (and run `--check`) after writing and verify before reporting.
 - **Edit in place, never recreate.** Never rewrite the whole file from a summary; old wording moves to History, not the bin. Keep user edits.
 - **Language.** Labels and headings stay as in the template (English). Content is written in the user's language. Never translate the user's own words.
+- **Tidy the user's wording before it goes into Approved.** Text the user typed or dictated on the page (`approve FR-n with revised text`, `edit`, `fill`, `add row`, `edit row`) is often spoken: long, unbroken, with repeats. Before writing it to `brief.md`, rewrite it so it reads easily:
+  - short plain sentences, one idea per paragraph, a blank line between paragraphs;
+  - a `- ` bullet list when the text lists several parallel points;
+  - filler, false starts and repeats cut; in a table cell, one or two sentences.
+
+  Keep the meaning exactly. Every point, number, name, link and `fact` / `assumption` / `guess` label stays, nothing is added, the user's own terms and language are kept. If a part is unclear, keep it as written and ask about it in the grill; never guess. Text that already reads well is left alone. Write For review proposals in the same shape, and re-read a proposal approved as written once before moving it. In the Processed summary, show each tidied text as it now stands in the brief and say it was tidied; if the user says "keep my wording", restore their exact text.
 - **One finding, one row.** Every claim in the claims table and every evidence log row has a source link. No link, no `fact`.
 - **Labels.** `fact` = has a source link. `assumption` = the user's or agent's read, stated as such. `guess` = no evidence, flagged low confidence. Subsessions' output keeps these labels verbatim.
 - **History format.** `| Date | What changed | Old wording | New wording | Why / evidence |`.
@@ -264,7 +270,7 @@ What the user sees and does:
 **The page never writes files.** The only way decisions reach the brief is the user pasting that sentence into chat (or telling the agent in words). When a message begins with `approve …` / `decline …` in this format — or the user says to process their decisions / latest input — treat it as the user's decision on the review page, then run `SKILL.md` step 7 (process → grill → propose tasks):
 
 - `approve FR-n` → apply FR-n as written.
-- `approve FR-n with revised text: "<text>"` → apply FR-n with `<text>` as the approved content instead of the row's body.
+- `approve FR-n with revised text: "<text>"` → apply FR-n with `<text>` as the approved content instead of the row's body, tidied first (§Writing rules: same meaning, easier to read).
 - `decline FR-n` → remove FR-n from For review; nothing else changes.
 - `drop FR-n` → same as `decline FR-n`; accept it for sentences copied from a page built before the rename.
 - `edit <Section> → <field> with: "<text>"` → replace that approved field's text with `<text>` (it is the user's own direct edit, so it lands straight in Approved; move the replaced wording to History when it replaced approved wording).
@@ -280,7 +286,7 @@ What the user sees and does:
 - `rename project to <name>` → change the `# <Project> — Living Brief` title and the `**Project:**` callout line in `brief.md`. No schema change.
 - `rename section <from> to <to>` → `rename_sections` in `schema.json` and the `##` heading + `<Section> →` targets in `brief.md`.
 - `delete section <Name>` → remove it from `schema.json` (`remove_sections`) and delete its block from `brief.md` (approved content there is deleted; confirm only if the sentence is ambiguous — the user asked for it explicitly on the page).
-- Every doc-style action is the user's own edit: apply it directly to Approved (never a new For review row), write History rows for replaced or removed approved wording, keep user edits authoritative. Echo back the ids applied and the changes made, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
+- Every doc-style action is the user's own edit: apply it directly to Approved (never a new For review row), write History rows for replaced or removed approved wording, keep user edits authoritative: tidy how the text reads (§Writing rules), never what it says. Echo back the ids applied and the changes made, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
 
 If the server is not running when the user says the page will not open, start it: `python3 tools/build_review.py --project <project> --serve --open` (macOS uses `launchctl submit` under a per-project label `com.livingbrief.preview.<hash>` so it survives the shell and a second project does not replace the first one's server; elsewhere it runs a detached `http.server`). If port 8765 is taken by another program, pass `--port <n>` and give the new URL.
 
