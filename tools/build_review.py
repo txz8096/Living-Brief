@@ -852,15 +852,14 @@ def build_page(res, theme=""):
         for p in sec["pending"]:
             body = render_content(p["content"])
             raw = esc(plain_text(p["content"]))
-            first = p["content"].splitlines()[0] if p["content"] else ""
-            title = first[:46] + ("…" if len(first) > 46 else "")
             target_label = next((f["label"] for f in spec["fields"] if f"{sec['slug']}::{f['key']}" == p["target"]), p["target"])
+            title = re.sub(r",\s*in one sentence$", "", target_label)
+            action_pill = "" if p["action"] in ("", "add") else f'<span class="pill conf">{esc(p["action"])}</span>'
             cards_html.append(
                 f'<article class="icard card" data-fr="{esc(p["fr"])}" data-target="{esc(p["target"])}" data-raw="{raw}">'
                 f'<div class="ic-head"><span class="rank">{esc(p["fr"].replace("FR-", ""))}</span>'
                 f'<div class="ic-title"><h3>{esc(title)}</h3>'
-                f'<p class="ic-tags"><span class="pill conf">{esc(p["action"])}</span>'
-                f'<span class="target">{esc(sec["name"])} → {esc(target_label)}</span>'
+                f'<p class="ic-tags">{action_pill}'
                 f'<span class="source">{esc(p["source"])}</span></p></div></div>'
                 f'<div class="content ic-summary editable" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Proposal {esc(p["fr"])}, editable">{body}</div>'
                 f'<div class="fix-actions card-actions">'
@@ -975,7 +974,6 @@ tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .brand { display: inline-flex; align-items: center; gap: 10px; line-height: 0; text-decoration: none; }
 .brand-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-fill); display: block; flex: none; }
 .brand-name { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--fg); line-height: 1; }
-.early { flex: none; display: inline-flex; align-items: center; height: 20px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap; color: var(--fg); overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
 .bar-actions { display: flex; align-items: center; gap: 0; }
 button.theme-btn { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
 button.theme-btn:hover { border: 0; background: var(--surface-2); color: var(--fg); }
@@ -1011,7 +1009,13 @@ button.theme-btn:hover { border: 0; background: var(--surface-2); color: var(--f
 
 /* ---- opening ---- */
 .opening { display: grid; gap: 32px; }
-.opening-head { display: grid; gap: 8px; }
+.opening-head { display: flex; align-items: center; gap: 12px; }
+.opening-head h1 { min-width: 0; }
+.opening-head h1:has(.rename-input) { flex: 1 1 auto; }
+.opening-head h1 .rename-input { width: 100%; height: auto; padding: 2px 8px; font: inherit; letter-spacing: inherit; }
+.title-tools { flex: none; opacity: 0; transition: opacity .15s; }
+.opening-head:hover .title-tools, .opening-head:focus-within .title-tools { opacity: 1; }
+@media (hover: none) { .title-tools { opacity: 1; } }
 .opening h1 { font-size: 32px; line-height: 1.25; }
 .report-span { margin: 0; }
 .summary { font-size: 20px; line-height: 1.5; text-wrap: pretty; }
@@ -1023,9 +1027,6 @@ button.theme-btn:hover { border: 0; background: var(--surface-2); color: var(--f
 .meta dt { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
 .meta dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg); }
 .meta dd.undecided { color: var(--faint); }
-.sync { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--muted); }
-.sync b { font-weight: 500; font-family: var(--mono); font-size: 12px; color: var(--fg); }
-.sync .pill { color: var(--fg); border-color: var(--line-strong); }
 
 /* ---- sections ---- */
 .part { display: grid; gap: 20px; scroll-margin-top: 20px; }
@@ -1077,11 +1078,12 @@ details.approved:not([open]) > .fields { display: none; }
 /* ---- review cards ---- */
 .cards { display: grid; gap: 16px; }
 .icard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-14); scroll-margin-top: 24px; transition: opacity .2s ease, transform .2s ease; }
-.ic-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.ic-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
 .rank { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 700 15px/1 var(--display); font-variant-numeric: tabular-nums; }
-.ic-title { min-width: 0; }
-.ic-head h3 { font-size: 18px; line-height: 1.45; font-weight: 600; letter-spacing: -0.01em; }
-.ic-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ic-title { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ic-title h3 { flex: 1 1 auto; min-width: 0; }
+.ic-head h3 { font-size: 18px; line-height: 1.45; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; height: 20px; box-sizing: border-box; padding: 0 8px; border: 1px solid transparent; border-radius: var(--r-pill); font-size: 12px; line-height: 1; font-weight: 500; white-space: nowrap; }
 .conf { color: var(--fg); background: var(--surface-2); }
 .target { color: var(--muted); }
@@ -1203,7 +1205,6 @@ button:focus-visible, summary:focus-visible, a:focus-visible, textarea:focus-vis
   body { line-height: 1.6; }
   .appbar { padding-right: 8px; }
   .bar-stat { display: none; }
-  .early { display: none; }
   .brand-name { font-size: 15px; }
   .opening h1 { font-size: 28px; }
   .summary { font-size: 17px; }
@@ -1239,7 +1240,6 @@ __THEME__
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">Living Brief</span>
     </a>
-    <span class="early">__PROJECT__</span>
   </div>
   <div class="bar-actions">
     <span class="bar-stat">Pending <b id="pending-count">__PENDING__</b></span>
@@ -1265,24 +1265,18 @@ __THEME__
     <div class="opening">
       <div class="opening-head">
         <h1>__PROJECT__</h1>
-        <p class="def report-span">A designer's brief, not a spec. Written before design starts, kept alive while the work happens.</p>
+        <span class="title-tools"><button type="button" class="mini" data-act="rename-project" title="Rename this project" aria-label="Rename project">✎</button></span>
       </div>
       __SUMMARY__
 
       <dl class="meta">
-        <div><dt>Project</dt><dd>__PROJECT__</dd></div>
+        <div><dt>Project</dt><dd data-project-name>__PROJECT__</dd></div>
         <div><dt>Owner / date / status</dt><dd>__OWNER__</dd></div>
         <div><dt>Decision this brief informs</dt><dd class="__DECISION_CLASS__">__DECISION__</dd></div>
         <div><dt>Final approver</dt><dd class="__APPROVER_CLASS__">__APPROVER__</dd></div>
       </dl>
 
-      <div class="sync">
-        <span>Last synced <b>__DATE__</b></span>
-        <span>brief <b>__VERSION__</b></span>
-        <span>awaiting review <b id="sync-pending">__PENDING__</b></span>
-        <span>next FR <b>__NEXTFR__</b></span>
-      </div>
-      <p class="def">How to use: fill only what you can back up. Label every claim as a fact (with a source link), assumption, or guess. Anything you can't answer becomes a research question, not plausible text. Approved content works like a doc: click to edit in place, clear a field to reset it, add or delete rows, rename or delete fields, and add or remove sections. Every change is composed into the sentence to paste into chat.</p>
+      <p class="def">Write only what you can back up. Mark each claim as a fact, assumption or guess; what you can't answer becomes a research question. Your changes collect in the tray below, ready to paste into chat.</p>
     </div>
 
     __ADDSECTION__
@@ -1316,13 +1310,13 @@ __THEME__
   const state = {};
   const main = document.getElementById('main');
   const INITIAL_MAIN = main.innerHTML;
+  const INITIAL_TITLE = document.title;
   const INITIAL_COUNTS = [...document.querySelectorAll('[data-sec-count]')].map(el => el.outerHTML);
 
   const msgEl = document.getElementById('msg');
   const copyBtn = document.getElementById('copy-btn');
   const pendingEl = document.getElementById('pending-count');
   const decidedEl = document.getElementById('decided-count');
-  const syncPendingEl = document.getElementById('sync-pending');
   const trayCount = document.getElementById('tray-count');
   const progress = document.getElementById('progress-bar');
   const trayEl = document.getElementById('tray');
@@ -1336,7 +1330,7 @@ __THEME__
   function normText(s){ return (s || '').replace(/\s+/g,' ').trim(); }
 
   // ---- direct edits to approved content, like a doc: edit in place, add / delete / rename fields, rows and sections
-  const edits = { fields: {}, cleared: {}, rows: {}, fieldsAdded: {}, sections: [], removedFields: [], renamedFields: [], removedSections: [], renamedSections: [], addedFields: [] };
+  const edits = { fields: {}, cleared: {}, rows: {}, fieldsAdded: {}, sections: [], removedFields: [], renamedFields: [], removedSections: [], renamedSections: [], addedFields: [], project: null };
   let ridSeed = 0;
   let lastUndo = null;
   let pruning = false;
@@ -1349,6 +1343,7 @@ __THEME__
     let n = Object.keys(edits.fields).length + Object.keys(edits.cleared).length;
     Object.values(edits.rows).forEach(r=>{ n += Object.keys(r.changed).length + r.added.length + (r.removed ? r.removed.length : 0); });
     n += Object.values(edits.fieldsAdded).filter(v=>v.text.trim()).length;
+    if (edits.project) n += 1;
     n += edits.sections.length + edits.removedFields.length + edits.renamedFields.length + edits.removedSections.length + edits.renamedSections.length +
       edits.addedFields.filter(x=>!edits.sections.some(s=>s.name === x.section)).length;
     return n;
@@ -1496,6 +1491,7 @@ __THEME__
     for (const x of edits.renamedFields) parts.push('rename field ' + x.section + ' → ' + x.from + ' to ' + x.to);
     for (const x of edits.removedSections) parts.push('delete section ' + x);
     for (const x of edits.renamedSections) parts.push('rename section ' + x.from + ' to ' + x.to);
+    if (edits.project) parts.push('rename project to ' + edits.project.to);
     return parts.join('; ');
   }
   function preview(s){ s = (s||'').replace(/\s+/g,' ').trim(); return s.length>90 ? s.slice(0,90)+'…' : s; }
@@ -1521,7 +1517,6 @@ __THEME__
     else { msgEl.textContent = SENTENCE_PLACEHOLDER(); msgEl.classList.add('placeholder'); }
     pendingEl.textContent = remaining;
     decidedEl.textContent = n;
-    syncPendingEl.textContent = remaining;
     trayCount.textContent = eN ? (n + ' / ' + TOTAL + ' · ' + eN + (eN === 1 ? ' edit' : ' edits')) : (n + ' / ' + TOTAL);
     progress.style.width = (TOTAL ? (n/TOTAL*100) : 0) + '%';
     trayEl.classList.toggle('done', allDone && !eN);
@@ -1949,6 +1944,27 @@ __THEME__
       copied = false; refresh();
       return;
     }
+    if (act === 'rename-project'){
+      const h1 = main.querySelector('.opening-head h1');
+      if (!h1) return;
+      const cur = h1.textContent.trim();
+      const setName = (v)=>{
+        h1.textContent = v;
+        const dd = main.querySelector('[data-project-name]'); if (dd) dd.textContent = v;
+        document.title = v + ' — Living Brief';
+      };
+      renameInline(h1, cur, (v)=>{
+        const from = edits.project ? edits.project.from : cur;
+        edits.project = (v === from) ? null : { from, to: v };
+        setName(v);
+        toast('Project renamed to “' + v + '”', ()=>{
+          edits.project = (cur === from) ? null : { from, to: cur };
+          setName(cur); refresh();
+        });
+        copied = false; refresh();
+      });
+      return;
+    }
     if (act === 'rename-section'){
       const sectionEl = btn.closest('.section');
       const h2 = sectionEl && sectionEl.querySelector('.part-head h2');
@@ -2065,9 +2081,10 @@ __THEME__
 
   document.getElementById('reset-btn').addEventListener('click', ()=>{
     Object.keys(state).forEach(k=>delete state[k]);
-    Object.assign(edits, { fields: {}, cleared: {}, rows: {}, fieldsAdded: {}, sections: [], removedFields: [], renamedFields: [], removedSections: [], renamedSections: [], addedFields: [] });
+    Object.assign(edits, { fields: {}, cleared: {}, rows: {}, fieldsAdded: {}, sections: [], removedFields: [], renamedFields: [], removedSections: [], renamedSections: [], addedFields: [], project: null });
     copied = false;
     main.innerHTML = INITIAL_MAIN;
+    document.title = INITIAL_TITLE;
     const nav = document.querySelector('.side-nav');
     if (nav){ // rebuild the TOC from the restored sections
       const addLink = nav.querySelector('.toc-add');
