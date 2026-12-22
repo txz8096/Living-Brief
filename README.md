@@ -22,13 +22,13 @@ While you define a product, your user research, concept brainstorms and hypothes
 
 Living Brief interviews you about the user and keeps one brief as the single source of truth: a summary of everything you've learned, with links to the research, concepts and prototypes behind it. When new evidence contradicts a belief, it shows you which work rested on it.
 
-It also works from the brief on its own initiative. It proposes the next tasks and, for each one you approve, starts a sub-session to do it: what online communities say about a research question, a competitor analysis, a literature review.
+It also works from the brief on its own initiative. After you finish a review, or when you ask what to do next, it writes the next action items and asks which to start as sub-sessions: a market scan, a literature review, what online communities say about a research question. Each approved sub-session uses whatever public sources can answer that question.
 
 ## How it works
 
 1. **Drop in with anything.** Type `living brief` with an idea, a note or a link. The agent reads the brief, then asks only what it can't answer.
-2. **Approve sub-tasks.** The agent proposes up to three: research, a concept or prototype, a specific question, or a brainstorm if you ask or are stuck. Nothing runs without your yes.
-3. **Review what changed.** Results come back as **For review** cards on the page. Edit a card, then **Approve** or **Decline**. What you approve moves to **Approved**, and the old wording moves to History.
+2. **Approve sub-tasks.** After you finish a review, or when you ask what to do next, the agent writes up to three next steps: market research, a literature review, a competitor scan, community voices, a concept, or a specific question. Nothing runs without your yes.
+3. **Review what changed.** Results come back as **For review** cards on the page. Edit a card, then **Approve** or **Decline**. What you approve moves to **Approved**, and the old wording moves to History. When every card is decided, the agent plans the next steps and asks which to start as subsessions.
 
 Come back whenever you have something new.
 
@@ -70,4 +70,4 @@ Ask the agent to add or drop sections, or to restyle the page.
 1. Paste into your AI assistant: `Install the skill at https://github.com/txz8096/Living-Brief`
 2. Type `living brief` in a conversation.
 
-Needs Python 3 and a browser. Details: [brief format and review page](references/brief-protocol.md), [sub-tasks](references/subsession-protocol.md).
+Needs Python 3 and a browser. Details: [brief format and review page](references/brief-protocol.md), [sub-tasks](references/subsession-protocol.md), [next steps](references/next-steps.md).
