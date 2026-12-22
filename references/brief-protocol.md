@@ -255,6 +255,7 @@ What the user sees and does:
   - **Text fields**: click the content to edit it in place (an `edited` marker appears). Clearing the whole field back to empty resets it to `— Not decided yet`. An empty field has `＋ Add` to write the first content.
   - **Table fields**: click any cell to edit the row; `＋ Add row` appends a row; a row's `✕` deletes it (hover or focus to reveal); deleting the last row restores the empty state.
   - **Fields**: each field's `✎` renames it inline; `✕` deletes the field. `＋ Add a field to <Section>` adds a new text or table field (`Name` or `Name: table`).
+  - **Project name**: the page title's `✎` (shown on hover) renames the project.
   - **Sections**: `＋ Add section` in the sidebar adds a section with its fields right away; the section header's `✎` renames it, `✕` removes it.
   - Deleting shows a toast with **Undo**. Nothing is saved until the sentence is pasted into chat, like every other action.
 - The bottom tray composes the decision sentence from every decision made in the session: `approve FR-1, FR-3; approve FR-5 with revised text: "<text>"; decline FR-2; edit Background → The ask, in one sentence with: "…"; …`. **Copy** puts the full sentence (not the truncated preview) on the clipboard; **Reset** clears the session.
@@ -276,6 +277,7 @@ What the user sees and does:
 - `rename field <Section> → <from> to <to>` → rename in `schema.json` (`rename_fields`) and the `####` heading in `brief.md`.
 - `delete field <Section> → <field>` → remove in `schema.json` (`remove_fields`) and delete its block from `brief.md`.
 - `add section <Name> with fields: <field>, <field> (table: …)` → add the section to `schema.json` (after the last section) and its block to `brief.md` (use `--emit-template` to copy the block shape). If the sentence also carries edits for that section's fields, apply them in the same batch.
+- `rename project to <name>` → change the `# <Project> — Living Brief` title and the `**Project:**` callout line in `brief.md`. No schema change.
 - `rename section <from> to <to>` → `rename_sections` in `schema.json` and the `##` heading + `<Section> →` targets in `brief.md`.
 - `delete section <Name>` → remove it from `schema.json` (`remove_sections`) and delete its block from `brief.md` (approved content there is deleted; confirm only if the sentence is ambiguous — the user asked for it explicitly on the page).
 - Every doc-style action is the user's own edit: apply it directly to Approved (never a new For review row), write History rows for replaced or removed approved wording, keep user edits authoritative. Echo back the ids applied and the changes made, bump the marker, snapshot, `--check`, rebuild the page, and reply naming the sections that changed.
