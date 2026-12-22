@@ -133,7 +133,7 @@ SECTIONS = [
     {
         "name": "Next Steps", "slug": "next-steps",
         "fields": [
-            F("Next steps", "what happens next — owner, by when"),
+            F("Next steps", "action items after a review — research that can close an open question, or a decision only you can make; owner; route"),
         ],
     },
     {
@@ -1303,7 +1303,7 @@ __THEME__
       <ol class="done-steps">
         <li><b>Copy the decision sentence</b> from the tray below (the button is pulsing).</li>
         <li><b>Paste it into your chat with the agent.</b> It applies every approve, revised text, decline and in-page edit to <code>.living-brief/brief.md</code>, updates the sync marker, snapshots the brief and rebuilds this page.</li>
-        <li><b>Then the conversation continues.</b> The agent reads your updated brief, grills you on the gaps and open hypotheses, and proposes the next 2–3 tasks; each task you approve becomes its own subsession.</li>
+        <li><b>Then the conversation continues.</b> The agent reads your updated brief, writes the next 2–3 action items into Next Steps, asks any question only you can answer, and asks which items to start as subsessions. Nothing starts until you say yes.</li>
       </ol>
       <p class="def">Nothing is written to disk until you paste. Refreshing or closing this tab discards the decisions below.</p>
     </section>

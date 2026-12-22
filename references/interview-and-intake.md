@@ -47,7 +47,7 @@ When the user comes back with new material between engagements:
 
 ## Grilling rounds (after a review is processed)
 
-When the user has made their review-page decisions and pasted the sentence into chat, the conversation moves from "review" to "what now". After applying the decisions (SKILL.md step 7), run a grilling round on the **frontier**: every decision that the just-approved content now unblocks or leaves open — a vague archetype, an untested hypothesis, a missing success criterion, a contradiction with an approved belief, the next thing the brief needs before it can inform its decision. Ask the whole frontier in one round, numbered, each with a recommended answer, worded so "yes" accepts the recommendation:
+When the user has made their review-page decisions and pasted the sentence into chat, or has approved or declined every remaining item in chat, the conversation moves from "review" to "what now". After applying the decisions (SKILL.md step 7), run **Generate next steps** (`references/next-steps.md`) and, in the same message, a grilling round on the **user-only frontier**: decisions only the user can make — a first age range, a vague archetype, a missing success criterion they must set, a contradiction with an approved belief, the decision this brief informs. Do not grill the user on facts a source can answer; those become next steps (market research, literature review, competitor scan, community voices). Ask the user-only frontier in one round, numbered, each with a recommended answer, worded so "yes" accepts the recommendation:
 
 ```
 1. <question title>: <question body, with options where they help>
@@ -56,7 +56,7 @@ When the user has made their review-page decisions and pasted the sentence into 
    → Recommended: <your recommended answer>
 ```
 
-Wait for the user's answers before recomputing the frontier. A question that depends on another still open in this round belongs to the next round, not this one. Facts are your job, never the user's: if a frontier question needs a fact you can look up or delegate, look it up or propose a task for it instead of asking. Digest the answers into For review rows as usual (never straight into Approved). In the same message, proactively propose the next 2–3 candidate tasks (SKILL.md step 4) — each approved task is then triaged and dispatched to its own subsession (step 5).
+Wait for the user's answers before recomputing the frontier. A question that depends on another still open in this round belongs to the next round, not this one. Facts are your job, never the user's: if a frontier question needs a fact a source can answer, turn it into a next step instead of asking. Digest the answers into For review rows as usual (never straight into Approved). In the same message, write the next 2–3 next steps into Next Steps for review and ask which of them to start as subsessions (SKILL.md §Generate next steps) — each item the user explicitly starts is then triaged and dispatched to its own subsession (step 5). A finished review with an empty Next Steps field is a miss: generate the next steps before you stop.
 
 ## Question bank
 

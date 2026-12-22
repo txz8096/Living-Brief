@@ -6,7 +6,7 @@ A subsession is a clean, one-shot thread for one sub-task. It gets one question 
 
 | Type | Use it for | Returns |
 |---|---|---|
-| Research | Desk research, competitor scan, literature, community voices, user research | Finding block |
+| Research | Desk research, market research, competitor scan, literature, community voices, user research | Finding block |
 | Concept or prototype | Making something the user can react to, tied to a hypothesis or question | Concept block |
 | Brainstorm | Opening up directions, only when the user asked for one or is clearly stuck | Idea block |
 | Specific question | Any focused side thread that would pull the main conversation off course | Finding block |
@@ -35,7 +35,8 @@ The packet is the subsession's entire world. Build it from the brief's Approved 
 - <the specific decision or belief this answer informs>
 
 ## Route (research only)
-<desk research / competitor scan / literature / community voices / user research>
+<desk research / competitor scan / market research / literature / community voices / user research>
+Use this as the primary route. Also use any other available means that can answer the question (web search, product and pricing pages, app stores, papers, public docs, community threads). If the first route is thin, try another and say what you tried.
 
 ## Where to put what you make (concept or prototype only)
 <the folder, file or tool to create it in; the version number to use; the earlier version's link if this revises one>
@@ -103,6 +104,8 @@ Rules for the subsession (finding blocks):
 - Do not write "users want X" from one post. State the count ("3 of 7 posts"), the context, and the source.
 - If the sources are thin or contradictory, say so in "What I could not answer" rather than filling the gap.
 - Stop at the time box. A partial block with honest gaps beats a padded one.
+- Use every available means that can answer the question. Do not stop at the first source type if another public source would close the gap.
+- User research that needs real people: return an interview plan and the remaining unknown. Do not invent interview quotes.
 
 ## Merge rules (main session)
 
@@ -113,7 +116,7 @@ Nothing from a subsession goes straight into Approved. Each block becomes For re
 3. Propose the **Design Goals → For review** rows: for the research question, a row targeting Research questions with status `open` → `answered` and the answer link (or leave `open` with a note on what was missing); for anything the findings bear on, a row targeting the hypothesis.
 4. For each "What this changes": if an approved hypothesis's status would change, the proposal row shows old → new and which success criteria or work rested on it (`FR-n · H2: open → contested. Evidence against: E3. · Design Goals → Hypotheses · status change · evidence E3 · —`). Only on approval is the status rewritten in Approved and the old wording moved to **Logs → Approved → History**.
 5. If two blocks disagree, propose both, mark the hypothesis `contested` in the proposal, and propose the disagreement as an open question (Open Questions → For review, targeting Open questions).
-6. Never merge a subsession's opinion about what to build next; that belongs in the "Ask what's next" step with the user.
+6. Never merge a subsession's opinion about what to build next; that belongs in **Generate next steps** with the user (`references/next-steps.md`).
 7. For a concept block: open the link and confirm it works, then propose one row for **Logs → For review** targeting Concepts & prototypes, with its version. On approval it is added to Approved: a revision gets a new row marked `current`; the earlier row is marked `superseded` and kept. See `references/brief-protocol.md` §Concepts & prototypes.
 8. For an idea block: write nothing into the brief as a belief. Show the directions to the user in chat. The ones they pick up become For review rows for research questions or candidate hypotheses labeled `guess`; a direction they commit to is a For review row for Product → My direction.
 9. Writing the For review rows bumps the marker's `next FR` (mirror it in the pointer's `next_fr`). Then rebuild the review page (`tools/build_review.py --project <project>`), show the FR ids in chat and ask for approval; apply approvals as in `SKILL.md` step 2 (move approved items into the matching Approved field or table per each row's `Field` action, delete the FR rows, bump the marker's `vN`). Update the sync marker count, run `--check`, and snapshot.
