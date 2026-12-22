@@ -6,9 +6,10 @@ checks it, renders <project>/living-brief.html, and can serve it on 127.0.0.1
 so the user reviews it in a browser: edit any proposal in place, click Approve
 or Decline, copy the decision sentence the page composes, paste it back into chat.
 
-Styled with the Second Look design system: Manrope / Inter / JetBrains Mono
+Styled with the Second Look type system: Manrope / Inter / JetBrains Mono
 (embedded from assets/review-fonts.css), light by default with a dark mode
-switch, hairline cards, one Proof Pink accent. No network, no connectors.
+switch, hairline cards, and the navy / teal palette
+(colorhunt.co/palette/071b2b167d8db9e4e8eeeeee). No network, no connectors.
 
 Usage:
   python3 tools/build_review.py [--project DIR] [--init] [--serve] [--port 8765] [--open]
@@ -942,13 +943,13 @@ TEMPLATE = r"""<!doctype html>
 <title>__PROJECT__ — Living Brief</title>
 <style>
 __FONTS__
-/* ---- Second Look tokens ---- */
+/* ---- palette tokens: colorhunt.co/palette/071b2b167d8db9e4e8eeeeee ---- */
 :root {
-  --bg: #0A0A0A; --surface: #171717; --surface-2: #262626; --fg: #FAFAFA; --muted: #A1A1A1; --faint: #8A8A8A; --term-quiet: #737373;
-  --line: rgb(255 255 255 / .1); --line-strong: rgb(255 255 255 / .15); --primary: #E5E5E5; --on-primary: #171717;
-  --accent: #F2A7B8; --accent-fill: #F2A7B8; --accent-strong: #F8C8D3; --on-accent: #0A0A0A;
-  --accent-soft: rgb(242 167 184 / .08); --accent-soft-2: rgb(242 167 184 / .28);
-  --p1: #FF6568; --code-bg: #0A0A0A; --term-code: rgb(0 0 0 / .08); --drawer-shadow: rgb(0 0 0 / .4);
+  --bg: #071B2B; --surface: #0C2738; --surface-2: #13384B; --fg: #EEEEEE; --muted: #9DBCC6; --faint: #7E9FAB; --term-quiet: #6E8F9B;
+  --line: rgb(185 228 232 / .12); --line-strong: rgb(185 228 232 / .22); --primary: #B9E4E8; --on-primary: #071B2B;
+  --accent: #B9E4E8; --accent-fill: #B9E4E8; --accent-strong: #D6F0F2; --on-accent: #071B2B;
+  --accent-soft: rgb(185 228 232 / .09); --accent-soft-2: rgb(185 228 232 / .30);
+  --p1: #FF6568; --code-bg: #071B2B; --term-code: rgb(0 0 0 / .14); --drawer-shadow: rgb(2 10 17 / .5);
   --display: "Manrope", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
   --sans: "Inter", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -956,13 +957,15 @@ __FONTS__
   color-scheme: dark;
 }
 :root[data-mode="light"] {
-  --bg: #FAFAFA; --surface: #FFFFFF; --surface-2: #F5F5F5; --fg: #0A0A0A; --muted: #525252; --faint: #6B6B6B; --term-quiet: #A3A3A3;
-  --line: rgb(0 0 0 / .1); --line-strong: rgb(0 0 0 / .15); --primary: #171717; --on-primary: #FAFAFA;
-  --accent: #B02A55; --accent-strong: #8A1F42;
-  --accent-soft: rgb(176 42 85 / .07); --accent-soft-2: rgb(176 42 85 / .28);
-  --p1: #C81E2B; --code-bg: #F5F5F5; --term-code: rgb(255 255 255 / .16); --drawer-shadow: rgb(0 0 0 / .14);
+  --bg: #FFFFFF; --surface: #F6FAFB; --surface-2: #E4EEF0; --fg: #071B2B; --muted: #3A5D6A; --faint: #4F7380; --term-quiet: #7A98A3;
+  --line: rgb(7 27 43 / .12); --line-strong: rgb(7 27 43 / .22); --primary: #071B2B; --on-primary: #EEEEEE;
+  --accent: #0E6674; --accent-fill: #167D8D; --accent-strong: #0A4F5C; --on-accent: #FFFFFF;
+  --accent-soft: rgb(22 125 141 / .09); --accent-soft-2: rgb(22 125 141 / .30);
+  --p1: #C81E2B; --code-bg: #E4EEF0; --term-code: rgb(7 27 43 / .08); --drawer-shadow: rgb(7 27 43 / .16);
   color-scheme: light;
 }
+::selection { background: rgb(185 228 232 / .28); color: var(--fg); }
+:root[data-mode="light"] ::selection { background: rgb(22 125 141 / .22); }
 html, body { background: var(--bg); }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 80px; }
 body { margin: 0; color: var(--fg); font: 16px/1.55 var(--sans); overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
@@ -1178,7 +1181,9 @@ tr.row-dirty td { background: var(--accent-soft); }
 .done-steps b { font-weight: 600; }
 .tray.done { border-color: var(--accent-soft-2); }
 .tray.done .tbtn.copy { animation: copy-pulse 1.8s ease-in-out infinite; }
-@keyframes copy-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(242 167 184 / .5); } 50% { box-shadow: 0 0 0 7px rgb(242 167 184 / 0); } }
+@keyframes copy-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(185 228 232 / .5); } 50% { box-shadow: 0 0 0 7px rgb(185 228 232 / 0); } }
+@keyframes copy-pulse-light { 0%, 100% { box-shadow: 0 0 0 0 rgb(22 125 141 / .45); } 50% { box-shadow: 0 0 0 7px rgb(22 125 141 / 0); } }
+:root[data-mode="light"] .tray.done .tbtn.copy { animation-name: copy-pulse-light; }
 @media (prefers-reduced-motion: reduce) { .tray.done .tbtn.copy { animation: none; } }
 
 /* ---- review-only mode ---- */
