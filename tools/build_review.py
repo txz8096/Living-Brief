@@ -2219,9 +2219,11 @@ def migrate_text(text):
     def heading(l):
         return norm_label(strip_emoji(l[3:])) if l.startswith("## ") else None
 
-    starts = [i for i, l in enumerate(lines) if heading(l) in legacy]
-    if not starts:
+    if not any(heading(l) in legacy for l in lines):
         return text, False, []
+    # A half-converted brief may already have some of the new sections: fold those in too, so none is written twice.
+    legacy |= {norm_label(n) for n in (OPEN_SECTION, NEXT_SECTION, LOG_SECTION)}
+    starts = [i for i, l in enumerate(lines) if heading(l) in legacy]
     blocks = []                                # [(start, end)] — end is exclusive, trailing blanks and rules left out
     for start in starts:
         nxt = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), None)
@@ -2334,8 +2336,10 @@ def migrate(project):
     with open(path, encoding="utf-8", newline="") as fh:
         text = fh.read()
     schema = project / STATE_DIR / "schema.json"
+    # Only where schema.json names a section ("name", "section", "from", "after"), not a field that happens to be called Log.
     named = [n for n in LEGACY_SECTIONS
-             if schema.exists() and re.search(r'"\s*' + re.escape(n) + r'\s*"', schema.read_text(encoding="utf-8"), re.I)]
+             if schema.exists() and re.search(r'(?:"(?:name|section|from|after)"\s*:\s*|"remove_sections"\s*:\s*\[[^\]]*)"\s*'
+                                              + re.escape(n) + r'\s*"', schema.read_text(encoding="utf-8"), re.I)]
     if named:
         print(f"error: {schema} names the old “{named[0]}” section, so this brief is not converted for you.\n"
               f"  Edit schema.json first: point each entry that names it at “{OPEN_SECTION}”, “{NEXT_SECTION}” or “{LOG_SECTION}” "

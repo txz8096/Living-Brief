@@ -169,7 +169,7 @@ Subsessions never edit the brief and never ask the user questions.
 The main session reviews each returned block before writing anything. Nothing from a subsession goes straight into Approved — it becomes For review proposals.
 
 - Drop or flag unsourced claims; never let a `guess` enter as `fact`.
-- Write the block into the matching sections' For review tables as FR rows: Evidence log (Log), Research questions and Hypotheses (Design Goals), claims (Market), Concepts & prototypes (Logs), open questions (Open Questions).
+- Write the block into the matching sections' For review tables as FR rows: Evidence log (Logs), Research questions and Hypotheses (Design Goals), claims (Market), Concepts & prototypes (Logs), open questions (Open Questions).
 - For a concept block, the proposal is a new row for **Concepts & prototypes**: name, version, link, date, and the hypothesis or question it tests. A new version of the same concept gets a new row marked `current`; the earlier row stays and is marked `superseded`. Never delete or overwrite a version's link.
 - For an idea block, nothing enters the brief as a belief. Show the directions to the user in chat. The ones they pick up become For review rows for research questions or candidate hypotheses (labeled `guess`); a direction they commit to is a For review row for Product → My direction.
 - If a finding supports, weakens, or contradicts an approved hypothesis, the proposal row shows **old → new**: which hypothesis changes status, and which success criteria or work rested on it. Approved wording is never rewritten until the user accepts; then the old wording moves to History.
