@@ -202,13 +202,25 @@ This file is the blank `brief.md` structure: the same output as `tools/build_rev
 
 ---
 
-## Living Brief
+## Open Questions & Next Steps
 
 ### Approved
 
 #### Open questions & next steps
 
 — Not decided yet
+
+### For review
+
+| # | Proposed content or change | Field | Source | Decision |
+|---|---|---|---|---|
+| — | Nothing waiting for review | — | — | — |
+
+---
+
+## Log
+
+### Approved
 
 #### Evidence log
 

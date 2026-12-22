@@ -123,9 +123,14 @@ SECTIONS = [
         ],
     },
     {
-        "name": "Living Brief", "slug": "living-brief",
+        "name": "Open Questions & Next Steps", "slug": "open-questions",
         "fields": [
             F("Open questions & next steps", "what is still unanswered — owner, by when, route"),
+        ],
+    },
+    {
+        "name": "Log", "slug": "log",
+        "fields": [
             F("Evidence log", "one row per evidence item — subsession findings and user reactions to concepts — with its source link",
               table=["ID", "Date", "Finding", "Source", "Bears on (H/RQ)"]),
             F("History", "superseded beliefs and wording, kept with what replaced them and why. Approved changes only",
@@ -2178,7 +2183,108 @@ def load_brief(project):
     res = parse_brief(path.read_text(encoding="utf-8"), sections)
     res["schema_problems"] = schema_problems
     res["theme"] = load_theme(project)
-    return path, res, validate(res)
+    problems = validate(res)
+    if any(p.startswith("unknown section heading: ## " + LEGACY_SECTION) for p in problems):
+        problems.insert(0, f"this brief still has the old “{LEGACY_SECTION}” section, now split into "
+                           f"“{OPEN_SECTION}” and “{LOG_SECTION}” — run: build_review.py --project <project> --migrate")
+    return path, res, problems
+
+
+LEGACY_SECTION = "Living Brief"
+OPEN_SECTION = "Open Questions & Next Steps"
+LOG_SECTION = "Log"
+OPEN_FIELD = "Open questions & next steps"
+
+
+def migrate_text(text):
+    """Split the old `## Living Brief` section into `## Open Questions & Next Steps` and `## Log`.
+    Returns (new_text, changed). Content is moved, never rewritten."""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if norm_label(strip_emoji(l[3:])) == norm_label(LEGACY_SECTION)
+                  and l.startswith("## ")), None)
+    if start is None:
+        return text, False
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ") or lines[i].strip() == "---"), len(lines))
+    block = lines[start + 1:end]
+
+    fields, review_rows = [], []      # fields: [(heading, [body lines])]
+    bucket, cur = None, None
+    for l in block:
+        if l.startswith("### "):
+            bucket = norm_label(strip_emoji(l[4:])); cur = None
+            continue
+        if bucket == "approved":
+            if l.startswith("#### "):
+                cur = (l[5:].strip(), []); fields.append(cur)
+            elif cur is not None:
+                cur[1].append(l)
+        elif bucket == "for review" and l.strip().startswith("|"):
+            review_rows.append(l)
+    data_rows = [r for r in review_rows if re.match(r"^\|\s*FR-\d+\s*\|", r.strip())]
+
+    def is_open(name):
+        return norm_label(name) == norm_label(OPEN_FIELD)
+
+    def retarget(row):
+        cells = split_row(row)
+        m = re.match(r"^(.*?)\s*(?:→|->)\s*(.*?)\s*·\s*(.+)$", cells[2].strip()) if len(cells) > 2 else None
+        if not m or norm_label(m.group(1)) != norm_label(LEGACY_SECTION):
+            return row, None
+        to_open = is_open(m.group(2))
+        sec = OPEN_SECTION if to_open else LOG_SECTION
+        old = re.search(r"\|\s*" + re.escape(m.group(1).strip()) + r"\s*(?:→|->)", row)
+        return row[:old.start()] + "| " + sec + " →" + row[old.end():], to_open
+
+    open_rows, log_rows = [], []
+    for r in data_rows:
+        new, to_open = retarget(r)
+        (open_rows if to_open else log_rows).append(new)
+
+    def section(name, flds, rows):
+        out = [f"## {name}", "", "### Approved", ""]
+        for heading, body in flds:
+            while body and not body[-1].strip():
+                body = body[:-1]
+            while body and not body[0].strip():
+                body = body[1:]
+            out += [f"#### {heading}", ""] + (body or [EMPTY_FIELD]) + [""]
+        out += ["### For review", "", "| " + " | ".join(REVIEW_HEADERS) + " |", "|---|---|---|---|---|"]
+        out += rows or [f"| — | {EMPTY_REVIEW} | — | — | — |"]
+        out += [""]
+        return out
+
+    open_fields = [f for f in fields if is_open(f[0])] or [(OPEN_FIELD, [])]
+    log_fields = [f for f in fields if not is_open(f[0])]
+    new_block = section(OPEN_SECTION, open_fields, open_rows) + [""] + section(LOG_SECTION, log_fields, log_rows)
+    if end < len(lines) and lines[end].strip() == "---":
+        new_block += [""]
+    rest = []
+    for l in lines[:start] + ["\0"] + lines[end:]:
+        if re.match(r"^\|\s*FR-\d+\s*\|", l.strip()):
+            l = retarget(l)[0]
+        rest.append(l)
+    i = rest.index("\0")
+    out = rest[:i] + new_block + rest[i + 1:]
+    return "\n".join(out) + ("\n" if text.endswith("\n") else ""), True
+
+
+def migrate(project):
+    path = project / STATE_DIR / BRIEF_FILE
+    if not path.exists():
+        print(f"error: {path} does not exist", file=sys.stderr)
+        return 1
+    text = path.read_text(encoding="utf-8")
+    new, changed = migrate_text(text)
+    if not changed:
+        print(f"nothing to migrate in {path}")
+        return 0
+    snaps = path.parent / "snapshots"
+    snaps.mkdir(exist_ok=True)
+    snap = snaps / (time.strftime("%Y-%m-%d-%H%M") + "-before-migrate.md")
+    snap.write_text(text, encoding="utf-8")
+    path.write_text(new, encoding="utf-8")
+    print(f"migrated {path}  (“{LEGACY_SECTION}” → “{OPEN_SECTION}” + “{LOG_SECTION}”; snapshot {snap.name})")
+    return 0
 
 
 def check(project):
@@ -2272,6 +2378,7 @@ def main(argv=None):
     ap.add_argument("--serve", action="store_true", help="after building, (re)start the local preview server and print its URL")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--open", action="store_true", help="open the page (with --serve, the URL) in the default browser")
+    ap.add_argument("--migrate", action="store_true", help="split an old “Living Brief” section into “Open Questions & Next Steps” and “Log” in brief.md (snapshot first), then check and build")
     ap.add_argument("--schema", action="store_true", help="print the project's merged section schema (defaults + .living-brief/schema.json) and exit")
     a = ap.parse_args(argv)
     project = project_path(a.project)
@@ -2296,6 +2403,10 @@ def main(argv=None):
                 print("schema: " + p, file=sys.stderr)
             return 1
         print(f"initialised {init_brief(project, a.name, sections)}")
+    if a.migrate:
+        rc = migrate(project)
+        if rc:
+            return rc
     if a.check:
         return check(project)
     rc = build(project)

@@ -64,12 +64,12 @@ How to use: fill only what you can back up. Label every claim as a fact (with a 
 Rules of the format (the parser in `tools/build_review.py` enforces them):
 
 - `# <Project> — Living Brief` is the title; `**Key:** value` lines at the top are the callout (`Project`, `Owner / date / status`, `Decision this brief informs`, `Final approver`, `Last synced`).
-- `## <Section>` for the seven default sections, in order: `Background`, `Product`, `Users`, `Market`, `Design Goals`, `Constraints & Risks`, `Living Brief` — plus any custom sections the project added in `.living-brief/schema.json` (see §Customising the brief).
+- `## <Section>` for the eight default sections, in order: `Background`, `Product`, `Users`, `Market`, `Design Goals`, `Constraints & Risks`, `Open Questions & Next Steps`, `Log` — plus any custom sections the project added in `.living-brief/schema.json` (see §Customising the brief).
 - `### Approved` then one `#### <field heading>` per field, followed by its value: a line of text, `— Not decided yet` while empty, or a markdown table for table fields.
 - `### For review` then the review table `| # | Proposed content or change | Field | Source | Decision |`, one row per FR id. Empty table: `| — | Nothing waiting for review | — | — | — |`.
 - Inside a table cell, use `<br>` for line breaks and `\|` for a literal pipe. RQ lines (`RQ1: …（route: …）`) and hypothesis lines (`H1 (open): …`) are stored one per `<br>`-separated line in a single FR cell; the page renders questions as a numbered paragraph and hypotheses as one `；`-separated paragraph, without route chips.
 
-### The default seven sections and their fields
+### The default eight sections and their fields
 
 | Section | Fields (bold label; table header where it is a table) |
 |---|---|
@@ -79,7 +79,8 @@ Rules of the format (the parser in `tools/build_review.py` enforces them):
 | Market | Competitors & references · Market goals · What we know, assume, and don't know (**Claims table**: Claim · Label · Source · Confidence) |
 | Design Goals | Definition of done · Success criteria (Archetype · What "solved" looks like · How we'll measure · Baseline · Target) · Research questions (# · Question · Route · Status · Answer / source) · Hypotheses (ID · Hypothesis · Status · Evidence for · Evidence against · What would change our mind · Work resting on it) · Riskiest assumption |
 | Constraints & Risks | Constraints · Risks & dependencies · What to avoid · Authority (if an agent reads this brief) |
-| Living Brief | Open questions & next steps · Evidence log (ID · Date · Finding · Source · Bears on (H/RQ)) · History (Date · What changed · Old wording · New wording · Why / evidence) · Concepts & prototypes (ID · Name · Version · Link · Date · Tests (hypothesis / RQ id) · Status · Note) · Decisions & stakeholders |
+| Open Questions & Next Steps | Open questions & next steps |
+| Log | Evidence log (ID · Date · Finding · Source · Bears on (H/RQ)) · History (Date · What changed · Old wording · New wording · Why / evidence) · Concepts & prototypes (ID · Name · Version · Link · Date · Tests (hypothesis / RQ id) · Status · Note) · Decisions & stakeholders |
 
 Field names in `Field` cells must match these headings (case-insensitive; `The ask` / `The problem` are accepted aliases; the claims table is `claims` or `What we know, assume, and don't know`). Use `→` between section and field and `·` before the action.
 
@@ -128,7 +129,7 @@ What goes where:
 | Competitors, market goals, claims | Market fields; claims table | `FR-4 · Claim C4: <claim> (fact · <link> · high) · Market → claims · add · evidence E2 · —` |
 | Success criteria, research questions, hypotheses | Design Goals tables | `FR-5 · RQ7: <question> (route: desk research) · Design Goals → Research questions · add · dictation · —` |
 | Constraints, risks, what to avoid | Constraints & Risks fields | `FR-6 · Constraint: <text> · Constraints & Risks → Constraints · add · interview · —` |
-| Open questions, evidence, concepts, stakeholders | Living Brief fields and tables | `FR-7 · Evidence E3: <finding> (<link>, bears on H2) · Living Brief → Evidence log · add · research block · —` |
+| Open questions, evidence, concepts, stakeholders | Open Questions & Next Steps and Log fields and tables | `FR-7 · Evidence E3: <finding> (<link>, bears on H2) · Log → Evidence log · add · research block · —` |
 | A change to an approved item | (applied in place on approval) | `FR-8 · H2: open → contested. Evidence against: E3. · Design Goals → Hypotheses · status change · evidence E3 · —` |
 | History | History table | Never proposed — written only when a change to approved content is approved |
 
@@ -146,6 +147,7 @@ The `**Last synced:**` line in the top callout. Keep it as the last callout line
 - `awaiting review` counts pending FR rows across all For review tables (rows with an FR id; the empty-state row never counts). Recount it on every write batch.
 - `next FR` is the next free FR id, bumped the moment new rows are written.
 - The marker is rewritten **after** the batch's content writes, as the last write of the batch. Proposal-only batches update the date, the count and `next FR`; approval batches bump `vN` and update the count.
+- **Older briefs.** A brief with a `## Living Brief` section predates the split into `Open Questions & Next Steps` and `Log`. `--check` says so; run `python3 tools/build_review.py --project <project> --migrate` once. It saves a snapshot, moves the fields and FR rows into the two sections, rewrites `Living Brief →` targets, and changes no wording. Tell the user it happened. A project whose `schema.json` renames or reshapes `Living Brief` is not converted for you: update its `schema.json` by hand.
 - `tools/build_review.py --check` fails if `awaiting review` does not equal the number of FR rows, if `next FR` is not above every used id, if a Decision is not `—`, if ids are duplicated, or if the marker is malformed. Fix `brief.md` until `--check` passes, then build.
 
 ## Snapshots and "What changed"
@@ -168,7 +170,7 @@ The brief uses the sections above, each with Approved and For review, plus any c
 
 ## Concepts & prototypes
 
-The brief does not make or store concepts and prototypes. It keeps a link to each one and tracks its versions, so the user can find any of them from the brief and see which is current. Lives under Living Brief → Approved, in the `Concepts & prototypes` table; new rows arrive as For review proposals.
+The brief does not make or store concepts and prototypes. It keeps a link to each one and tracks its versions, so the user can find any of them from the brief and see which is current. Lives under Log → Approved, in the `Concepts & prototypes` table; new rows arrive as For review proposals.
 
 ```
 | ID | Name | Version | Link | Date | Tests (hypothesis / RQ id) | Status | Note |
@@ -206,7 +208,7 @@ If a Google Doc brief already exists from an earlier version of this skill, leav
 
 ## Customising the brief
 
-The default schema is the seven sections and their fields. A project can reshape it by prompting the agent; the customisation lives in `.living-brief/`, never in `living-brief.html` (a build output, overwritten on every rebuild) and never by editing `tools/build_review.py`.
+The default schema is the eight sections and their fields. A project can reshape it by prompting the agent; the customisation lives in `.living-brief/`, never in `living-brief.html` (a build output, overwritten on every rebuild) and never by editing `tools/build_review.py`.
 
 ### `.living-brief/schema.json`
 
@@ -248,7 +250,7 @@ Plain CSS appended inside the page's `<style>` after the built-in rules, re-appl
 
 What the user sees and does:
 
-- Sidebar with the sections (names only; the seven defaults plus any custom ones), scroll-spy highlight; top bar with Pending / Decided counts, a "只看待审阅" toggle, and a dark/light switch.
+- Sidebar with the sections (names only; the eight defaults plus any custom ones), scroll-spy highlight; top bar with Pending / Decided counts, a "只看待审阅" toggle, and a dark/light switch.
 - Each section: **Approved** as a fold (closed while empty; open when it has content) and **For review** as cards.
 - Each card: FR number, one-line title, target field, source; the body is editable in place. Editing shows a `↺` restore button. The card actions are **Approve** and **Decline**. Approving moves the item into the section's Approved fold (with `FR-n · approved` or `FR-n · approved with revised text`) and opens the fold; declining removes the card from For review.
 - **Approved content behaves like a doc.** Every approved field can be edited directly on the page, not just approved or declined:
